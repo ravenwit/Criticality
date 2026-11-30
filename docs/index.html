@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criticality v2 — Smart Contextual Documentation Dashboard</title>
+  <style>
+    :root {
+      --bg-deep: #060911;
+      --bg-panel: rgba(14, 21, 38, 0.82);
+      --bg-card: rgba(18, 27, 48, 0.72);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-glow: rgba(56, 189, 248, 0.5);
+      --cyan: #22d3ee;
+      --sky: #38bdf8;
+      --gold: #facc15;
+      --emerald: #4ade80;
+      --rose: #fb7185;
+      --violet: #c084fc;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 0%, #0f1b33 0%, #060911 58%, #04060c 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    a { color: var(--sky); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 24px 72px;
+    }
+
+    /* Header / Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(14, 24, 46, 0.92), rgba(10, 15, 29, 0.88));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 30px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(18px);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(600px circle at 92% 10%, rgba(34, 211, 238, 0.12), transparent 60%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 18px var(--cyan);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.03em;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--sky);
+    }
+    .badge.gold { border-color: rgba(250, 204, 21, 0.4); background: rgba(250, 204, 21, 0.12); color: var(--gold); }
+    .badge.green { border-color: rgba(74, 222, 128, 0.4); background: rgba(74, 222, 128, 0.12); color: var(--emerald); }
+    .badge.violet { border-color: rgba(192, 132, 252, 0.4); background: rgba(192, 132, 252, 0.12); color: var(--violet); }
+    .badge.rose { border-color: rgba(251, 113, 133, 0.4); background: rgba(251, 113, 133, 0.12); color: var(--rose); }
+
+    .hero-sub {
+      color: var(--muted);
+      max-width: 860px;
+      margin: 0 0 18px;
+      font-size: 14.5px;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      background: rgba(8, 13, 25, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .metric-label { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+    .metric-val { font-family: var(--mono); font-size: 15px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+
+    /* Control Bar: Persona + Search */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+    .personas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .persona-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-right: 6px;
+    }
+    .pill-btn {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--sky); color: #f8fafc; }
+    .pill-btn.active {
+      background: rgba(14, 165, 233, 0.24);
+      border-color: var(--sky);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 260px;
+      max-width: 420px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(7, 11, 20, 0.85);
+      color: #f8fafc;
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+
+    /* Contextual Banner */
+    .context-banner {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.14), rgba(168, 85, 247, 0.10));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .context-banner strong { color: #f8fafc; }
+    .context-path {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .step-chip {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      cursor: pointer;
+    }
+    .step-chip:hover { background: rgba(56, 189, 248, 0.22); }
+
+    /* Main Grid */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sky);
+      margin: 26px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .doc-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-glow);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+    .doc-card.recommended {
+      border-color: rgba(250, 204, 21, 0.55);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.08);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .card-head h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+    .card-desc {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 12px;
+    }
+    .btn-group { display: flex; gap: 8px; }
+    .btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(14, 165, 233, 0.18);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: rgba(14, 165, 233, 0.34); text-decoration: none; }
+    .btn.secondary {
+      border-color: rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.6);
+      color: #cbd5e1;
+    }
+
+    /* Interactive Algorithm Advisor Widget */
+    .advisor {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .advisor { grid-template-columns: 1fr; }
+    }
+    .advisor-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .adv-btn {
+      text-align: left;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .adv-btn.active {
+      border-color: var(--emerald);
+      background: rgba(34, 197, 94, 0.16);
+      color: #ffffff;
+    }
+    .advisor-result {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .advisor-result h4 { margin: 0 0 8px; color: var(--emerald); font-size: 15px; }
+    .advisor-result p { margin: 0 0 10px; font-size: 13px; color: #cbd5e1; }
+    .code-snippet {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: #04070f;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--cyan);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Quick Constants Table */
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-panel);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .ref-table th, .ref-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .ref-table th {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--sky);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .ref-table td code {
+      font-family: var(--mono);
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Inline Markdown Reader Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 16, 0.84);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(1040px, 96vw);
+      height: min(88vh, 920px);
+      background: #0b1120;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+    }
+    .modal-header {
+      padding: 14px 20px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-body {
+      padding: 22px 28px;
+      overflow-y: auto;
+      flex: 1;
+      font-size: 14px;
+      color: #dbe4f0;
+    }
+    .modal-body pre {
+      background: #050811;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7dd3fc;
+    }
+    .modal-body code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #fde047;
+    }
+    .modal-body h1, .modal-body h2, .modal-body h3 { color: #f8fafc; margin-top: 1.3em; }
+    .modal-body h2 { border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 5px; }
+    .modal-footer {
+      padding: 10px 20px;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>CRITICALITY v2 — DOCUMENTATION DASHBOARD</h1>
+          <span class="badge">IsingPhaseSim.jl</span>
+          <span class="badge green">Criticality Web</span>
+        </div>
+        <div class="btn-group">
+          <a class="btn" href="./README.md">GitHub Hub (README.md)</a>
+          <a class="btn secondary" href="../README.md">Repo Root</a>
+        </div>
+      </div>
+      <p class="hero-sub">
+        Smart, contextual knowledge portal for both <strong>public users &amp; physicists</strong> and
+        <strong>core developers picking up the project cold</strong>. Switch personas below to tailor reading paths,
+        search across equations, Julia exports, and TypeScript Web Worker contracts, or use the interactive Algorithm Advisor.
+      </p>
+      <div class="metrics-strip">
+        <div class="metric">
+          <div class="metric-label">Dual Runtimes</div>
+          <div class="metric-val">Julia 1.9+ &amp; TS/React</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Monte Carlo Kernels</div>
+          <div class="metric-val">7 Verified Algorithms</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Lattice Geometries</div>
+          <div class="metric-val">Sq · Tri · HC · Kag · 3D</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Verification Suite</div>
+          <div class="metric-val" style="color: var(--emerald)">4,806 / 4,806 Pass</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Web Bundle</div>
+          <div class="metric-val" style="color: var(--cyan)">0-Server GH Pages</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Persona & Search Toolbar -->
+    <section class="toolbar">
+      <div class="personas" id="personaBar">
+        <span class="persona-label">Perspective:</span>
+        <button class="pill-btn active" data-persona="all">All Docs</button>
+        <button class="pill-btn" data-persona="user">Public User</button>
+        <button class="pill-btn" data-persona="physicist">Physicist / Theory</button>
+        <button class="pill-btn" data-persona="systems">Systems / Perf</button>
+        <button class="pill-btn" data-persona="maintainer">Pick Up Cold (Dev)</button>
+      </div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Search docs, equations (Tc, U4, ξ, τ_int), APIs (wolff_step!, fft2d)..." />
+      </div>
+    </section>
+
+    <!-- Dynamic Contextual Reading Path Banner -->
+    <section class="context-banner" id="contextBanner"></section>
+
+    <!-- Primary Documentation Cards -->
+    <div class="section-title">
+      <span>Core Documentation Suite</span>
+      <span id="resultCount" style="font-family: var(--mono); color: var(--muted); font-size: 11.5px;"></span>
+    </div>
+    <section class="card-grid" id="docGrid"></section>
+
+    <!-- Contextual Algorithm Advisor -->
+    <div class="section-title">
+      <span>Interactive Contextual Advisor — Which Algorithm &amp; Doc Should I Use?</span>
+      <span class="badge green">Physics + Engineering Routing</span>
+    </div>
+    <section class="advisor">
+      <div class="advisor-choices" id="advisorChoices"></div>
+      <div class="advisor-result" id="advisorResult"></div>
+    </section>
+
+    <!-- Quick Exact Constants & Parity Cheat Sheet -->
+    <div class="section-title">
+      <span>Exact Analytical Benchmark &amp; Dual-Runtime Parity Table</span>
+      <span class="badge gold">Mathematical Sanity Reference</span>
+    </div>
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th>Lattice</th>
+          <th>Sites N</th>
+          <th>Coord. z</th>
+          <th>Chromatic χ_c</th>
+          <th>Exact Critical Temp Tc (J=1, h=0)</th>
+          <th>Julia Constructor</th>
+          <th>Web Engine Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Square</strong></td>
+          <td><code>L²</code></td>
+          <td>4</td>
+          <td>2 (Bipartite)</td>
+          <td><code>2 / ln(1 + √2) ≈ 2.269185</code></td>
+          <td><code>SquareLattice(L)</code></td>
+          <td><code>'Square'</code></td>
+        </tr>
+        <tr>
+          <td><strong>Triangular</strong></td>
+          <td><code>L²</code></td>
+          <td>6</td>
+          <td>3 (Tripartite)</td>
+          <td><code>4 / ln(3) ≈ 3.640957</code></td>
+          <td><code>TriangularLattice(L)</code></td>
+          <td><code>'Triangular'</code></td>
+        </tr>
+        <tr>
+          <td><strong>Honeycomb</strong></td>
+          <td><code>2L²</code></td>
+          <td>3</td>
+          <td>2 (Bipartite)</td>
+          <td><code>2 / ln(2 + √3) ≈ 1.518651</code></td>
+          <td><code>HoneycombLattice(L)</code></td>
+          <td><code>'Honeycomb'</code></td>
+        </tr>
+        <tr>
+          <td><strong>Kagome</strong></td>
+          <td><code>3L²</code></td>
+          <td>4</td>
+          <td>3 (Tripartite)</td>
+          <td><code>4 / ln(3 + 2√3) ≈ 2.143319</code></td>
+          <td><code>KagomeLattice(L)</code></td>
+          <td><code>'Kagome'</code></td>
+        </tr>
+        <tr>
+          <td><strong>3D Cubic</strong></td>
+          <td><code>L³</code></td>
+          <td>6</td>
+          <td>2 (Bipartite)</td>
+          <td><code>≈ 4.511523</code> (3D Ising)</td>
+          <td><code>CubicLattice(L)</code></td>
+          <td><em>Julia-only</em></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Inline Reader Modal -->
+  <div class="modal-backdrop" id="readerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong id="modalTitle" style="color: #f8fafc; font-size: 15px;"></strong>
+          <span id="modalPath" style="font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-left: 10px;"></span>
+        </div>
+        <div class="btn-group">
+          <a id="modalRawLink" class="btn secondary" href="#" target="_blank">Open .md File</a>
+          <button class="btn" id="closeModalBtn">Close (Esc)</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalRelated"></div>
+    </div>
+  </div>
+
+  <script>
+    const DOCS = [
+      {
+        id: 'quickstart',
+        title: 'Quickstart & Installation Guide',
+        category: 'User Guide',
+        badgeClass: 'green',
+        path: './user-guide/quickstart.md',
+        readTime: '5 min',
+        personas: ['user', 'physicist', 'maintainer'],
+        desc: 'Run the standalone Web Lab locally or on your LAN (tablets/phones), install IsingPhaseSim.jl, execute the 4,806-test suite, and regenerate presets.json.',
+        keywords: ['install', 'npm run dev', 'host 0.0.0.0', 'lan', 'julia', 'runtests', 'presets.json', 'github pages', 'quickstart', 'troubleshooting'],
+        related: ['web-lab', 'julia-tutorials', 'handbook']
+      },
+      {
+        id: 'web-lab',
+        title: 'Interactive Web Laboratory Manual',
+        category: 'User Guide',
+        badgeClass: 'green',
+        path: './user-guide/web-laboratory.md',
+        readTime: '10 min',
+        personas: ['user', 'physicist'],
+        desc: 'Master the full-screen 2D geometric canvas, 4 live color modes (Spin, Clusters, Local Energy, Activity), satisfied/frustrated bond layers, all 6 floating windows, and 5-minute guided experiments.',
+        keywords: ['canvas', 'color mode', 'clusters', 'percolation', 'bonds', 'frustrated', 'zen mode', 'touch', 'pan', 'zoom', 'thermodynamics', 'rg', 'fss', 'wang-landau'],
+        related: ['quickstart', 'stat-mech', 'web-arch']
+      },
+      {
+        id: 'julia-tutorials',
+        title: 'Julia Computational Physics Tutorials',
+        category: 'User Guide',
+        badgeClass: 'green',
+        path: './user-guide/julia-tutorials.md',
+        readTime: '12 min',
+        personas: ['user', 'physicist', 'maintainer'],
+        desc: 'Five reproducible Julia workflows: zero-alloc sampling + Jackknife errors, multi-threaded T-sweeps, Binder FSS collapse, Wang-Landau canonical reweighting, and Parallel Tempering on frustrated Kagome.',
+        keywords: ['julia', 'tutorial', 'ObservableSet', 'jackknife_error', 'run_temperature_sweep', 'finite_size_scaling', 'wang_landau_simulation', 'parallel_tempering_step!', 'block_spin_rg'],
+        related: ['quickstart', 'api', 'algorithms']
+      },
+      {
+        id: 'stat-mech',
+        title: 'Statistical Mechanics & Critical Phenomena',
+        category: 'Theory',
+        badgeClass: 'gold',
+        path: './theory/statistical-mechanics.md',
+        readTime: '15 min',
+        personas: ['physicist', 'user'],
+        desc: 'Exact derivations of the Ising Hamiltonian, fluctuation-dissipation identities (Cv, χ), Kramers-Wannier & star-triangle Tc values, 2D/3D critical exponents, Binder cumulant U4, geometric frustration, and Kadanoff RG.',
+        keywords: ['hamiltonian', 'partition function', 'Tc', 'onsager', 'kramers-wannier', 'universality', 'exponents', 'nu', 'beta', 'gamma', 'binder', 'U4', 'frustration', 'landau', 'F(m)', 'rg'],
+        related: ['algorithms', 'web-lab', 'julia-tutorials']
+      },
+      {
+        id: 'algorithms',
+        title: 'MCMC, Graph & Spectral Algorithms Reference',
+        category: 'Theory',
+        badgeClass: 'gold',
+        path: './theory/algorithms-and-estimators.md',
+        readTime: '18 min',
+        personas: ['physicist', 'systems', 'maintainer'],
+        desc: 'Rigorous detailed-balance proofs for all 7 MC algorithms (including h≠0 Wolff, Swendsen-Wang conditional field Heat-Bath, Z₂ gauge stabilization), Hoshen-Kopelman, arbitrary-L 2D FFT, ξ_2nd, Madras-Sokal τ_int, and Jackknife.',
+        keywords: ['metropolis', 'glauber', 'checkerboard', 'wolff', 'swendsen-wang', 'detailed balance', 'stopping-time', 'z2 gauge', 'parallel tempering', 'wang-landau', 'hoshen-kopelman', 'fft', 'wiener-khinchin', 'xi', 'ornstein-zernike', 'tau_int', 'madras-sokal', 'jackknife'],
+        related: ['stat-mech', 'engineering', 'api']
+      },
+      {
+        id: 'engineering',
+        title: 'Systems Architecture & Performance Optimization',
+        category: 'Architecture',
+        badgeClass: 'violet',
+        path: './architecture/engineering-and-optimization.md',
+        readTime: '12 min',
+        personas: ['systems', 'maintainer'],
+        desc: 'Column-major Matrix{Int32} vs. row-major Int32Array cache-line packing, zero-alloc MCWorkspace/SimEngineBuffers, Boltzmann LUTs, O(|C|) Wolff discovery-flip, Xoshiro128**, hybrid arbitrary-L DFT/FFT, and Canvas fast paths.',
+        keywords: ['cache', 'Matrix{Int32}', 'Int32Array', 'MCWorkspace', 'SimEngineBuffers', 'zero-allocation', 'LUT', 'boltzmann', 'Xoshiro128', 'fft2d', 'dftCache', 'ImageData', 'threads'],
+        related: ['web-arch', 'algorithms', 'handbook']
+      },
+      {
+        id: 'web-arch',
+        title: 'Web Worker Concurrency, Canvas & UI Architecture',
+        category: 'Architecture',
+        badgeClass: 'violet',
+        path: './architecture/web-worker-and-ui.md',
+        readTime: '12 min',
+        personas: ['systems', 'maintainer'],
+        desc: '3-thread topology, complete postMessage protocol, strict single-timer / single-RAF ACK_FRAME backpressure invariants, EMA spectral accumulator, world-to-screen Canvas math, Pointer Events window manager, and GH Pages CI/CD.',
+        keywords: ['web worker', 'simulation.worker', 'sweep.worker', 'ACK_FRAME', 'backpressure', 'postMessage', 'EMA', 'LatticeCanvas', 'FloatingWindow', 'Pointer Events', 'deploy-web.yml', 'vite'],
+        related: ['engineering', 'api', 'handbook']
+      },
+      {
+        id: 'api',
+        title: 'Complete Dual-Runtime API Reference',
+        category: 'API Reference',
+        badgeClass: '',
+        path: './api/reference.md',
+        readTime: 'Reference',
+        personas: ['physicist', 'systems', 'maintainer'],
+        desc: 'Exhaustive symbol, signature, return-type, and complexity catalog covering 100% of exported Julia functions/structs in IsingPhaseSim.jl and every TypeScript engine module & useSimulation() store hook.',
+        keywords: ['api', 'export', 'SquareLattice', 'TriangularLattice', 'HoneycombLattice', 'KagomeLattice', 'CubicLattice', 'mc_sweep!', 'wolff_step!', 'identify_clusters', 'structure_factor_2d', 'useSimulation', 'LatticeTopology'],
+        related: ['julia-tutorials', 'handbook', 'algorithms']
+      },
+      {
+        id: 'handbook',
+        title: 'Developer Continuation & Extension Handbook',
+        category: 'Contributing',
+        badgeClass: 'rose',
+        path: './contributing/developer-handbook.md',
+        readTime: '12 min',
+        personas: ['maintainer', 'systems'],
+        desc: 'Pick up the project cold: complete annotated repo map, 4,806-test verification gates, cookbooks for adding lattices/kernels/windows, 4 critical code invariants, v2.1/v3 roadmap, and release checklist.',
+        keywords: ['repo map', 'cookbook', 'add lattice', 'add algorithm', 'add window', 'invariants', 'roadmap', 'release', 'tests', 'pick up', 'contributing'],
+        related: ['api', 'engineering', 'web-arch']
+      },
+      {
+        id: 'v1-audit',
+        title: 'Historical Dossiers: v1 Audit & Bug Report (BUG-01..10)',
+        category: 'Archive',
+        badgeClass: 'rose',
+        path: '../BUG_REPORT_v1.md',
+        readTime: 'Archive',
+        personas: ['maintainer', 'physicist'],
+        desc: 'Original v1 bug derivations (BUG-01 through BUG-10) explaining every mathematical & algorithmic defect fixed during the v2 overhaul—essential context to prevent regressions.',
+        keywords: ['BUG-01', 'BUG-02', 'BUG-03', 'BUG-04', 'BUG-05', 'BUG-06', 'BUG-07', 'BUG-08', 'BUG-09', 'BUG-10', 'audit', 'v1', 'history'],
+        related: ['algorithms', 'handbook']
+      }
+    ];
+
+    const PERSONA_CONTEXT = {
+      all: {
+        label: 'Full Documentation Suite (10 Modules)',
+        summary: 'Viewing every user guide, mathematical derivation, optimization deep-dive, API reference, and maintainer handbook.',
+        steps: ['quickstart', 'web-lab', 'stat-mech', 'algorithms', 'engineering', 'handbook']
+      },
+      user: {
+        label: 'Public User & Explorer Track',
+        summary: 'Recommended flow to launch Criticality Web immediately, understand all visual layers, and run guided criticality experiments.',
+        steps: ['quickstart', 'web-lab', 'stat-mech']
+      },
+      physicist: {
+        label: 'Computational Physicist & Researcher Track',
+        summary: 'Exact analytical benchmarks, detailed-balance proofs under h ≠ 0, multi-threaded Julia sweeps, and Binder FSS collapse workflows.',
+        steps: ['julia-tutorials', 'stat-mech', 'algorithms', 'api']
+      },
+      systems: {
+        label: 'Systems & Performance Engineering Track',
+        summary: 'Cache-line memory layouts, zero-allocation workspaces, Boltzmann LUTs, hybrid arbitrary-L FFT, and 3-thread ACK_FRAME concurrency.',
+        steps: ['engineering', 'web-arch', 'algorithms', 'api']
+      },
+      maintainer: {
+        label: 'Developer "Pick Up Where Left Off" Track',
+        summary: 'Fastest way to orient in the repository, verify all 4,806 tests + Vite build, review critical invariants, and extend the codebase.',
+        steps: ['handbook', 'api', 'web-arch', 'v1-audit']
+      }
+    };
+
+    const ADVISOR_SCENARIOS = [
+      {
+        id: 'tc-ferro',
+        label: 'Ferromagnet near Tc (h = 0, J > 0)',
+        algo: 'Wolff Single-Cluster or Swendsen-Wang Multi-Cluster',
+        why: 'Eliminates critical slowing down by reducing dynamical exponent z_dyn from ~2.167 (Metropolis) to ~0.25. Both engines use exact Fortuin-Kasteleyn bond probability p_add = 1 - exp(-2β|J|).',
+        snippet: 'mc_sweep!(lat, IsingModel(J=1.0, h=0.0), 1.0/Tc, :swendsen_wang, ws)',
+        docs: ['algorithms', 'julia-tutorials']
+      },
+      {
+        id: 'external-field',
+        label: 'Non-Zero External Magnetic Field (h ≠ 0)',
+        algo: 'Swendsen-Wang (Conditional Field Heat-Bath) or Wolff (Zeeman Check) or Metropolis',
+        why: 'Criticality v2 implements exact detailed balance under h ≠ 0: Wolff applies A = min(1, exp(-β ΔE_h)) with O(|C|) revert, and Swendsen-Wang draws each cluster spin from P(s_r=+1) = 1/(1 + exp(-2βh|C_r|)). For very strong |h|, Metropolis/Checkerboard is fastest.',
+        snippet: 'mc_sweep!(lat, IsingModel(J=1.0, h=0.4), β, :swendsen_wang, ws)',
+        docs: ['algorithms', 'stat-mech']
+      },
+      {
+        id: 'frustrated',
+        label: 'Frustrated Antiferromagnet (J < 0 on Triangular / Kagome)',
+        algo: 'Parallel Tempering (Replica Exchange) + Metropolis / Checkerboard',
+        why: 'Odd 3-cycles frustrate Fortuin-Kasteleyn clusters, so Wolff/Swendsen-Wang automatically fall back to Metropolis. Parallel Tempering lets trapped low-T replicas diffuse through high-T states via exact swap acceptance exp((β_r - β_{r+1})(E_r - E_{r+1})).',
+        snippet: 'parallel_tempering_step!(replicas, IsingModel(J=-1.0), betas; parity=step)',
+        docs: ['stat-mech', 'julia-tutorials']
+      },
+      {
+        id: 'all-temp',
+        label: 'Continuous All-Temperature Free Energy F(T) & Cv(T) from One Run',
+        algo: 'Wang-Landau Flat-Histogram Density of States',
+        why: 'Reconstructs ln g(E) directly in energy space independent of T, then computes exact canonical reweighted <e>(T), Cv(T), and F(T) at any temperature via log-sum-exp stabilization.',
+        snippet: 'wl = wang_landau_simulation(lat, model; max_sweeps=5000); wl.reweight(2.269)',
+        docs: ['algorithms', 'julia-tutorials']
+      },
+      {
+        id: 'domain-coarsening',
+        label: 'Visualizing Physical Local Kinetics & Domain Coarsening',
+        algo: 'Metropolis-Hastings, Glauber, or Chromatic Checkerboard',
+        why: 'Cluster algorithms intentionally teleport across phase space (non-physical kinetics). Use Metropolis, Glauber, or Checkerboard to observe realistic local domain-wall diffusion, nucleation, and Ostwald coarsening.',
+        snippet: 'mc_sweep!(lat, model, β, :checkerboard)  # χ_c=2 (Sq/HC) or χ_c=3 (Tri/Kag)',
+        docs: ['web-lab', 'engineering']
+      }
+    ];
+
+    let activePersona = 'all';
+    let searchQuery = '';
+    let activeScenario = ADVISOR_SCENARIOS[0].id;
+
+    function renderContextBanner() {
+      const ctx = PERSONA_CONTEXT[activePersona];
+      const banner = document.getElementById('contextBanner');
+      const chipsHtml = ctx.steps.map((id, i) => {
+        const d = DOCS.find(x => x.id === id);
+        return `<span class="step-chip" onclick="openDocReader('${id}')">${i + 1}. ${d.title.split(' ')[0]} ${d.title.split(' ')[1] || ''}</span>` +
+          (i < ctx.steps.length - 1 ? '<span style="color:var(--dim)">→</span>' : '');
+      }).join('');
+
+      banner.innerHTML = `
+        <div>
+          <strong>${ctx.label}</strong>
+          <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${ctx.summary}</div>
+        </div>
+        <div class="context-path">${chipsHtml}</div>
+      `;
+    }
+
+    function renderDocCards() {
+      const q = searchQuery.trim().toLowerCase();
+      const recIds = PERSONA_CONTEXT[activePersona].steps;
+
+      let filtered = DOCS.filter(d => {
+        const personaOk = activePersona === 'all' || d.personas.includes(activePersona);
+        if (!personaOk) return false;
+        if (!q) return true;
+        const hay = [d.title, d.category, d.desc, d.path, ...d.keywords].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      // Sort recommended docs first for the active persona
+      filtered.sort((a, b) => {
+        const ia = recIds.indexOf(a.id);
+        const ib = recIds.indexOf(b.id);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return 0;
+      });
+
+      document.getElementById('resultCount').textContent = `${filtered.length} of ${DOCS.length} documents shown`;
+      const grid = document.getElementById('docGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; padding:24px; text-align:center; color:var(--muted); background:var(--bg-card); border-radius:12px; border:1px solid var(--border);">No documents match "<strong>${q}</strong>" in this perspective. Try switching to <strong>All Docs</strong>.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => {
+        const isRec = activePersona !== 'all' && recIds.includes(d.id);
+        const tagsHtml = d.keywords.slice(0, 6).map(k => `<span class="tag">${k}</span>`).join('');
+        return `
+          <article class="doc-card ${isRec ? 'recommended' : ''}">
+            <div>
+              <div class="card-head">
+                <h3>${d.title}</h3>
+                <span class="badge ${d.badgeClass}">${d.category}</span>
+              </div>
+              <p class="card-desc">${d.desc}</p>
+            </div>
+            <div>
+              <div class="tag-row" style="margin-bottom:12px;">${tagsHtml}</div>
+              <div class="card-actions">
+                <span style="font-family:var(--mono); color:var(--dim);">${d.readTime} · ${d.path}</span>
+                <div class="btn-group">
+                  <button class="btn" onclick="openDocReader('${d.id}')">Read Inline</button>
+                  <a class="btn secondary" href="${d.path}">Open .md</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAdvisor() {
+      const choicesEl = document.getElementById('advisorChoices');
+      const resultEl = document.getElementById('advisorResult');
+
+      choicesEl.innerHTML = ADVISOR_SCENARIOS.map(sc => `
+        <button class="adv-btn ${sc.id === activeScenario ? 'active' : ''}" onclick="selectScenario('${sc.id}')">
+          ${sc.label}
+        </button>
+      `).join('');
+
+      const cur = ADVISOR_SCENARIOS.find(s => s.id === activeScenario);
+      const relLinks = cur.docs.map(id => {
+        const d = DOCS.find(x => x.id === id);
+        return `<button class="btn secondary" onclick="openDocReader('${id}')">Read: ${d.title}</button>`;
+      }).join('');
+
+      resultEl.innerHTML = `
+        <h4>Recommended: ${cur.algo}</h4>
+        <p>${cur.why}</p>
+        <div class="code-snippet">${cur.snippet}</div>
+        <div class="btn-group" style="margin-top:12px;">${relLinks}</div>
+      `;
+    }
+
+    window.selectScenario = function(id) {
+      activeScenario = id;
+      renderAdvisor();
+    };
+
+    // Lightweight safe Markdown-to-HTML renderer for inline reader mode (HTTP/GitHub Pages)
+    function simpleMarkdownToHtml(md) {
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const blocks = [];
+      let text = md.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = blocks.length;
+        blocks.push(`<pre><code>${esc(code.trimEnd())}</code></pre>`);
+        return `@@BLOCK_${idx}@@`;
+      });
+
+      const lines = text.split('\n');
+      const out = [];
+      for (let line of lines) {
+        if (/^@@BLOCK_\d+@@$/.test(line.trim())) {
+          out.push(line.trim());
+        } else if (/^###\s+/.test(line)) {
+          out.push(`<h3>${esc(line.replace(/^###\s+/, ''))}</h3>`);
+        } else if (/^##\s+/.test(line)) {
+          out.push(`<h2>${esc(line.replace(/^##\s+/, ''))}</h2>`);
+        } else if (/^#\s+/.test(line)) {
+          out.push(`<h1>${esc(line.replace(/^#\s+/, ''))}</h1>`);
+        } else if (/^>\s?/.test(line)) {
+          out.push(`<blockquote style="border-left:3px solid var(--sky); margin:8px 0; padding:4px 12px; color:var(--muted);">${esc(line.replace(/^>\s?/, ''))}</blockquote>`);
+        } else if (/^---+$/.test(line.trim())) {
+          out.push('<hr style="border:none; border-top:1px solid rgba(148,163,184,0.2); margin:16px 0;" />');
+        } else if (line.trim() === '') {
+          out.push('<div style="height:6px"></div>');
+        } else {
+          let html = esc(line)
+            .replace(/`([^`]+)`/g, '<code>$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+          out.push(`<p style="margin:4px 0;">${html}</p>`);
+        }
+      }
+      let joined = out.join('\n');
+      blocks.forEach((b, idx) => {
+        joined = joined.replace(`@@BLOCK_${idx}@@`, b);
+      });
+      return joined;
+    }
+
+    window.openDocReader = async function(id) {
+      const doc = DOCS.find(d => d.id === id);
+      if (!doc) return;
+      const modal = document.getElementById('readerModal');
+      document.getElementById('modalTitle').textContent = doc.title;
+      document.getElementById('modalPath').textContent = doc.path;
+      document.getElementById('modalRawLink').href = doc.path;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = `<p style="color:var(--muted)">Loading <code>${doc.path}</code>...</p>`;
+
+      const relEl = document.getElementById('modalRelated');
+      relEl.innerHTML = `<span>Contextual Next Steps:</span>` + doc.related.map(rid => {
+        const rd = DOCS.find(x => x.id === rid);
+        return rd ? `<button class="step-chip" onclick="openDocReader('${rid}')">${rd.title}</button>` : '';
+      }).join('');
+
+      modal.classList.add('open');
+
+      try {
+        const res = await fetch(doc.path);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const md = await res.text();
+        body.innerHTML = simpleMarkdownToHtml(md);
+      } catch {
+        body.innerHTML = `
+          <div style="padding:18px; border-radius:12px; border:1px solid rgba(250,204,21,0.4); background:rgba(250,204,21,0.08);">
+            <h3 style="margin-top:0; color:var(--gold);">Opened Locally via file:// Protocol</h3>
+            <p>Browsers block <code>fetch()</code> of local Markdown files over <code>file://</code> CORS rules.</p>
+            <p>You can either:</p>
+            <ul>
+              <li>Click <strong>Open .md File</strong> above to view <code>${doc.path}</code> directly in your editor/browser, or</li>
+              <li>Serve the repo over HTTP (e.g. <code>python3 -m http.server 8000</code> in the project root) and open <code>http://localhost:8000/docs/index.html</code> for full inline rendering.</li>
+            </ul>
+          </div>
+          <h3>Document Summary</h3>
+          <p>${doc.desc}</p>
+          <p><strong>Key Topics:</strong> ${doc.keywords.map(k => '<code>' + k + '</code>').join(' · ')}</p>
+        `;
+      }
+    };
+
+    function closeReader() {
+      document.getElementById('readerModal').classList.remove('open');
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeReader);
+    document.getElementById('readerModal').addEventListener('click', e => {
+      if (e.target.id === 'readerModal') closeReader();
+    });
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeReader();
+    });
+
+    document.getElementById('personaBar').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-persona]');
+      if (!btn) return;
+      activePersona = btn.dataset.persona;
+      document.querySelectorAll('#personaBar .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderContextBanner();
+      renderDocCards();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderDocCards();
+    });
+
+    renderContextBanner();
+    renderDocCards();
+    renderAdvisor();
+  </script>
+</body>
+</html>

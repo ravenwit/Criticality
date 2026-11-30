@@ -6,9 +6,9 @@
 *.ji.pidfile
 
 # Output
-res/
-graphs/
-data/
+/res/
+/graphs/
+/data/
 
 # OS
 .DS_Store
@@ -18,4 +18,7 @@ data/
 
 # Build
 build/
+dist/
+node_modules/
+*.tsbuildinfo
 manifest.toml

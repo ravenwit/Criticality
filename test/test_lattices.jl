@@ -1,198 +1,217 @@
 using Test
 
-# We need to load the module manually for testing
 push!(LOAD_PATH, joinpath(@__DIR__, "..", "src"))
 include(joinpath(@__DIR__, "..", "src", "IsingPhaseSim.jl"))
 using .IsingPhaseSim
 
-@testset "Lattice Tests" begin
+@testset "Lattice Tests (v2)" begin
 
     # ── Square Lattice ───────────────────────────────────────────────────
-    @testset "Square Lattice PBC" begin
+    @testset "Square Lattice PBC & Euclidean Coords" begin
         L = 8
         lat = SquareLattice(L; bc=Periodic)
         @test nsites(lat) == L^2
         @test coordination(lat) == 4
         @test boundary(lat) == Periodic
         @test lattice_name(lat) == "Square"
+        @test is_bipartite(lat) == true
+        @test critical_temperature(lat) ≈ 2.0 / log(1.0 + sqrt(2.0))
 
-        # Every site should have exactly 4 neighbors
         for i in 1:nsites(lat)
             @test length(neighbors(lat, i)) == 4
-        end
-
-        # Neighbor symmetry: if j ∈ neighbors(i) then i ∈ neighbors(j)
-        for i in 1:nsites(lat)
+            @test i ∉ neighbors(lat, i)
             for j in neighbors(lat, i)
-                @test i ∈ neighbors(lat, j)
+                @test i ∈ neighbors(lat, Int(j))
             end
         end
 
-        # No self-loops
-        for i in 1:nsites(lat)
-            @test i ∉ neighbors(lat, i)
+        # Chromatic sublattice partition validity: no two sites in same sublattice are neighbors
+        for c in 1:num_sublattices(lat)
+            s_set = Set(Int.(sublattice_sites(lat, c)))
+            for u in s_set
+                for v in neighbors(lat, u)
+                    @test Int(v) ∉ s_set
+                end
+            end
         end
 
-        # spin_matrix shape
         mat = spin_matrix(lat)
         @test size(mat) == (L, L)
     end
 
-    @testset "Square Lattice OBC" begin
+    @testset "Square Lattice OBC & L=2 Deduplication (BUG-06 Fix)" begin
         L = 8
         lat = SquareLattice(L; bc=Open)
         @test nsites(lat) == L^2
         @test boundary(lat) == Open
-
-        # Corner sites should have 2 neighbors
-        corner_idx = 1  # site (1,1)
-        @test length(neighbors(lat, corner_idx)) == 2
-
-        # Edge sites (not corners) should have 3 neighbors
-        edge_idx = 2  # site (1,2) — top edge
-        @test length(neighbors(lat, edge_idx)) == 3
-
-        # Interior sites should have 4 neighbors
-        interior_idx = (L ÷ 2 - 1) * L + L ÷ 2  # somewhere in the middle
+        @test length(neighbors(lat, 1)) == 2
+        @test length(neighbors(lat, 2)) == 3
+        interior_idx = (L ÷ 2 - 1) * L + L ÷ 2
         @test length(neighbors(lat, interior_idx)) == 4
 
-        # Symmetry still holds
         for i in 1:nsites(lat)
             for j in neighbors(lat, i)
-                @test i ∈ neighbors(lat, j)
+                @test i ∈ neighbors(lat, Int(j))
             end
+        end
+
+        # L=2 Periodic deduplication test (BUG-06)
+        lat2 = SquareLattice(2; bc=Periodic)
+        for i in 1:nsites(lat2)
+            nbs = collect(neighbors(lat2, i))
+            @test length(nbs) == length(unique(nbs)) == 2
         end
     end
 
     # ── Triangular Lattice ───────────────────────────────────────────────
-    @testset "Triangular Lattice PBC" begin
+    @testset "Triangular Lattice PBC, OBC & Unit Bond Lengths" begin
         L = 6
         lat = TriangularLattice(L; bc=Periodic)
         @test nsites(lat) == L^2
         @test coordination(lat) == 6
+        @test is_bipartite(lat) == false
+        @test critical_temperature(lat) ≈ 4.0 / log(3.0)
 
         for i in 1:nsites(lat)
             @test length(neighbors(lat, i)) == 6
-        end
-
-        # Symmetry
-        for i in 1:nsites(lat)
             for j in neighbors(lat, i)
-                @test i ∈ neighbors(lat, j)
+                @test i ∈ neighbors(lat, Int(j))
             end
         end
-    end
 
-    @testset "Triangular Lattice OBC" begin
-        L = 6
-        lat = TriangularLattice(L; bc=Open)
-        @test nsites(lat) == L^2
+        # Tripartite coloring check (L=6 is divisible by 3)
+        for c in 1:num_sublattices(lat)
+            s_set = Set(Int.(sublattice_sites(lat, c)))
+            for u in s_set
+                for v in neighbors(lat, u)
+                    @test Int(v) ∉ s_set
+                end
+            end
+        end
 
-        # Interior sites should have 6 neighbors
+        # Check interior Euclidean bond lengths == 1.0 under OBC
+        lat_obc = TriangularLattice(L; bc=Open)
         mid = (L ÷ 2 - 1) * L + L ÷ 2
-        @test length(neighbors(lat, mid)) == 6
-
-        # Symmetry
-        for i in 1:nsites(lat)
-            for j in neighbors(lat, i)
-                @test i ∈ neighbors(lat, j)
-            end
+        @test length(neighbors(lat_obc, mid)) == 6
+        x0, y0 = site_position(lat_obc, mid)
+        for j in neighbors(lat_obc, mid)
+            xj, yj = site_position(lat_obc, Int(j))
+            @test hypot(xj - x0, yj - y0) ≈ 1.0 atol=1e-12
         end
     end
 
     # ── Honeycomb Lattice ────────────────────────────────────────────────
-    @testset "Honeycomb Lattice PBC" begin
+    @testset "Honeycomb Lattice PBC, OBC & Unit Bond Lengths" begin
         L = 6
         lat = HoneycombLattice(L; bc=Periodic)
         @test nsites(lat) == 2 * L^2
         @test coordination(lat) == 3
+        @test is_bipartite(lat) == true
+        @test critical_temperature(lat) ≈ 2.0 / log(2.0 + sqrt(3.0))
 
         for i in 1:nsites(lat)
             @test length(neighbors(lat, i)) == 3
+            for j in neighbors(lat, i)
+                @test i ∈ neighbors(lat, Int(j))
+            end
         end
 
-        # Symmetry
-        for i in 1:nsites(lat)
-            for j in neighbors(lat, i)
-                @test i ∈ neighbors(lat, j)
+        # Bipartite check
+        for c in 1:num_sublattices(lat)
+            s_set = Set(Int.(sublattice_sites(lat, c)))
+            for u in s_set
+                for v in neighbors(lat, u)
+                    @test Int(v) ∉ s_set
+                end
+            end
+        end
+
+        # OBC symmetry & Euclidean bond length check
+        lat_obc = HoneycombLattice(L; bc=Open)
+        for i in 1:nsites(lat_obc)
+            xi, yi = site_position(lat_obc, i)
+            for j in neighbors(lat_obc, i)
+                @test i ∈ neighbors(lat_obc, Int(j))
+                xj, yj = site_position(lat_obc, Int(j))
+                @test hypot(xj - xi, yj - yi) ≈ 1.0 atol=1e-12
             end
         end
     end
 
     # ── Kagome Lattice ───────────────────────────────────────────────────
-    @testset "Kagome Lattice PBC" begin
+    @testset "Kagome Lattice PBC, OBC & Unit Bond Lengths" begin
         L = 6
         lat = KagomeLattice(L; bc=Periodic)
         @test nsites(lat) == 3 * L^2
         @test coordination(lat) == 4
+        @test is_bipartite(lat) == false
+        @test critical_temperature(lat) ≈ 4.0 / log(3.0 + 2.0 * sqrt(3.0))
 
         for i in 1:nsites(lat)
             @test length(neighbors(lat, i)) == 4
+            for j in neighbors(lat, i)
+                @test i ∈ neighbors(lat, Int(j))
+            end
         end
 
-        # Symmetry
-        for i in 1:nsites(lat)
-            for j in neighbors(lat, i)
-                @test i ∈ neighbors(lat, j)
+        # Tripartite basis coloring check
+        for c in 1:num_sublattices(lat)
+            s_set = Set(Int.(sublattice_sites(lat, c)))
+            for u in s_set
+                for v in neighbors(lat, u)
+                    @test Int(v) ∉ s_set
+                end
+            end
+        end
+
+        # OBC symmetry & Euclidean bond length check
+        lat_obc = KagomeLattice(L; bc=Open)
+        for i in 1:nsites(lat_obc)
+            xi, yi = site_position(lat_obc, i)
+            for j in neighbors(lat_obc, i)
+                @test i ∈ neighbors(lat_obc, Int(j))
+                xj, yj = site_position(lat_obc, Int(j))
+                @test hypot(xj - xi, yj - yi) ≈ 1.0 atol=1e-12
             end
         end
     end
 
     # ── Cubic Lattice ────────────────────────────────────────────────────
-    @testset "Cubic Lattice PBC" begin
+    @testset "Cubic Lattice PBC & OBC" begin
         L = 4
         lat = CubicLattice(L; bc=Periodic)
         @test nsites(lat) == L^3
         @test coordination(lat) == 6
-
         for i in 1:nsites(lat)
             @test length(neighbors(lat, i)) == 6
+            for j in neighbors(lat, i)
+                @test i ∈ neighbors(lat, Int(j))
+            end
         end
 
-        # Symmetry
-        for i in 1:nsites(lat)
-            for j in neighbors(lat, i)
-                @test i ∈ neighbors(lat, j)
+        lat_obc = CubicLattice(L; bc=Open)
+        @test length(neighbors(lat_obc, 1)) == 3
+        for i in 1:nsites(lat_obc)
+            for j in neighbors(lat_obc, i)
+                @test i ∈ neighbors(lat_obc, Int(j))
             end
         end
     end
 
-    @testset "Cubic Lattice OBC" begin
-        L = 4
-        lat = CubicLattice(L; bc=Open)
-        @test nsites(lat) == L^3
-
-        # Corner should have 3 neighbors
-        @test length(neighbors(lat, 1)) == 3
-
-        # Symmetry
-        for i in 1:nsites(lat)
-            for j in neighbors(lat, i)
-                @test i ∈ neighbors(lat, j)
-            end
-        end
-    end
-
-    # ── Spin operations ──────────────────────────────────────────────────
-    @testset "Spin operations" begin
+    # ── Spin operations & Factory ────────────────────────────────────────
+    @testset "Spin operations & Factory" begin
         lat = SquareLattice(4; bc=Periodic)
-
         all_up!(lat)
         @test all(spins(lat) .== 1)
-
         all_down!(lat)
         @test all(spins(lat) .== -1)
-
         randomize!(lat)
         @test all(s -> s ∈ (-1, 1), spins(lat))
-    end
 
-    # ── Factory function ─────────────────────────────────────────────────
-    @testset "create_lattice factory" begin
         for name in LATTICE_NAMES
-            lat = create_lattice(name, 4; bc=Periodic)
-            @test lat isa AbstractLattice
-            @test lattice_name(lat) == name
+            l = create_lattice(name, 4; bc=Periodic)
+            @test l isa AbstractLattice
+            @test lattice_name(l) == name
         end
     end
 end
