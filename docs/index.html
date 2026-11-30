@@ -490,11 +490,9 @@
     /* Scrollable Document Canvas */
     .document-viewport {
       flex: 1;
+      min-width: 0;
       overflow-y: auto;
       padding: 12px 28px 64px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       scroll-behavior: smooth;
     }
 
@@ -502,7 +500,9 @@
     .paper-sheet {
       width: 100%;
       max-width: 816px;
+      height: auto;
       min-height: calc(100vh - 140px);
+      margin: 0 auto;
       background: var(--bg-paper);
       border: 1px solid var(--border-paper);
       border-radius: 2px;
