@@ -1,6 +1,6 @@
-# Criticality v2 — Contextual Documentation Dashboard
+# Criticality v2 — Documentation
 
-> **Interactive Portal:** Open [`docs/index.html`](./index.html) in a browser (or serve the repository root over HTTP) for the live searchable, persona-aware Documentation Dashboard with an interactive Algorithm Advisor and inline Markdown reader.
+> **Document Reader:** Open [`docs/index.html`](./index.html) (served over HTTP, e.g. `python3 -m http.server 8000`) for the clean, Google Docs–style documentation reader with a live outline sidebar, search, KaTeX math, Mermaid diagrams, and print-ready formatting.
 
 Welcome to the central knowledge hub for **Criticality v2** (`IsingPhaseSim.jl` + `Criticality Web`) — a dual-runtime statistical mechanics, Markov Chain Monte Carlo (MCMC), and Renormalization Group laboratory.
 

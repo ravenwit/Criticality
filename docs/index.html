@@ -3,1066 +3,1589 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Criticality v2 — Smart Contextual Documentation Dashboard</title>
+  <title>Criticality v2 — Documentation</title>
+
+  <!-- Google Fonts: Inter / Roboto & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for publication-grade LaTeX math -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <!-- Highlight.js (GitHub Light) for code syntax highlighting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/julia.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/typescript.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/bash.min.js" crossorigin="anonymous"></script>
+
+  <!-- Marked.js for full GitHub-Flavored Markdown -->
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js" crossorigin="anonymous"></script>
+
+  <!-- Mermaid.js for flowcharts and architecture diagrams -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.3.0/dist/mermaid.min.js" crossorigin="anonymous"></script>
+
   <style>
     :root {
-      --bg-deep: #060911;
-      --bg-panel: rgba(14, 21, 38, 0.82);
-      --bg-card: rgba(18, 27, 48, 0.72);
-      --border: rgba(148, 163, 184, 0.18);
-      --border-glow: rgba(56, 189, 248, 0.5);
-      --cyan: #22d3ee;
-      --sky: #38bdf8;
-      --gold: #facc15;
-      --emerald: #4ade80;
-      --rose: #fb7185;
-      --violet: #c084fc;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --dim: #64748b;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --bg-app: #f9fbfd;
+      --bg-toolbar: #edf2fa;
+      --bg-paper: #ffffff;
+      --bg-hover: #e8edf5;
+      --bg-active: #d3e3fd;
+      --bg-code: #f6f8fa;
+      --border-subtle: #e0e3e7;
+      --border-paper: #d5d9df;
+      --ink-primary: #1f1f1f;
+      --ink-secondary: #444746;
+      --ink-muted: #5f6368;
+      --ink-active: #041e49;
+      --accent: #1a73e8;
+      --accent-hover: #1557b0;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sidebar-width: 276px;
+      --doc-scale: 1;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at 20% 0%, #0f1b33 0%, #060911 58%, #04060c 100%);
-      color: var(--text);
-      font-family: var(--sans);
-      min-height: 100vh;
-      line-height: 1.55;
-    }
-
-    a { color: var(--sky); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    .shell {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 24px 24px 72px;
-    }
-
-    /* Header / Hero */
-    .hero {
-      background: linear-gradient(135deg, rgba(14, 24, 46, 0.92), rgba(10, 15, 29, 0.88));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px 30px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(18px);
-      margin-bottom: 22px;
-      position: relative;
+      height: 100%;
+      background-color: var(--bg-app);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
       overflow: hidden;
     }
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(600px circle at 92% 10%, rgba(34, 211, 238, 0.12), transparent 60%);
-      pointer-events: none;
-    }
-    .hero-top {
+
+    /* App Shell */
+    .app-shell {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Header (Google Docs Style) */
+    .top-header {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
-      margin-bottom: 14px;
+      padding: 10px 18px 6px;
+      background: var(--bg-app);
+      flex-shrink: 0;
     }
-    .brand {
+
+    .header-left {
       display: flex;
       align-items: center;
       gap: 12px;
-    }
-    .brand-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 18px var(--cyan);
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 24px;
-      letter-spacing: 0.03em;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--sky);
-    }
-    .badge.gold { border-color: rgba(250, 204, 21, 0.4); background: rgba(250, 204, 21, 0.12); color: var(--gold); }
-    .badge.green { border-color: rgba(74, 222, 128, 0.4); background: rgba(74, 222, 128, 0.12); color: var(--emerald); }
-    .badge.violet { border-color: rgba(192, 132, 252, 0.4); background: rgba(192, 132, 252, 0.12); color: var(--violet); }
-    .badge.rose { border-color: rgba(251, 113, 133, 0.4); background: rgba(251, 113, 133, 0.12); color: var(--rose); }
-
-    .hero-sub {
-      color: var(--muted);
-      max-width: 860px;
-      margin: 0 0 18px;
-      font-size: 14.5px;
+      min-width: 0;
     }
 
-    .metrics-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-    }
-    .metric {
-      background: rgba(8, 13, 25, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 10px;
-      padding: 10px 14px;
-    }
-    .metric-label { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
-    .metric-val { font-family: var(--mono); font-size: 15px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
-
-    /* Control Bar: Persona + Search */
-    .toolbar {
+    .docs-logo {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 22px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-    }
-    .personas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .persona-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-right: 6px;
-    }
-    .pill-btn {
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(30, 41, 59, 0.55);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .pill-btn:hover { border-color: var(--sky); color: #f8fafc; }
-    .pill-btn.active {
-      background: rgba(14, 165, 233, 0.24);
-      border-color: var(--sky);
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 260px;
-      max-width: 420px;
-      position: relative;
-    }
-    .search-box input {
-      width: 100%;
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(7, 11, 20, 0.85);
-      color: #f8fafc;
-      font-size: 13px;
-      font-family: var(--sans);
-      outline: none;
-    }
-    .search-box input:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
-    }
-
-    /* Contextual Banner */
-    .context-banner {
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.14), rgba(168, 85, 247, 0.10));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .context-banner strong { color: #f8fafc; }
-    .context-path {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 11.5px;
-    }
-    .step-chip {
-      padding: 3px 9px;
+      justify-content: center;
       border-radius: 6px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--cyan);
       cursor: pointer;
+      transition: background 0.15s ease;
     }
-    .step-chip:hover { background: rgba(56, 189, 248, 0.22); }
+    .docs-logo:hover {
+      background: var(--bg-hover);
+    }
 
-    /* Main Grid */
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--sky);
-      margin: 26px 0 12px;
+    .doc-title-block {
+      min-width: 0;
+    }
+    .doc-title-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 16px;
-    }
-
-    .doc-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .doc-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-glow);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-    }
-    .doc-card.recommended {
-      border-color: rgba(250, 204, 21, 0.55);
-      box-shadow: 0 0 24px rgba(250, 204, 21, 0.08);
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .card-head h3 {
-      margin: 0;
-      font-size: 16px;
-      color: #f8fafc;
-      line-height: 1.3;
-    }
-    .card-desc {
-      margin: 6px 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .tag {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      color: #cbd5e1;
-    }
-    .card-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-      font-size: 12px;
-    }
-    .btn-group { display: flex; gap: 8px; }
-    .btn {
-      padding: 5px 11px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      background: rgba(14, 165, 233, 0.18);
-      color: #f8fafc;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .btn:hover { background: rgba(14, 165, 233, 0.34); text-decoration: none; }
-    .btn.secondary {
-      border-color: rgba(148, 163, 184, 0.25);
-      background: rgba(30, 41, 59, 0.6);
-      color: #cbd5e1;
-    }
-
-    /* Interactive Algorithm Advisor Widget */
-    .advisor {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 22px;
-      margin-top: 26px;
-      display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 20px;
-    }
-    @media (max-width: 860px) {
-      .advisor { grid-template-columns: 1fr; }
-    }
-    .advisor-choices {
-      display: flex;
-      flex-direction: column;
       gap: 8px;
     }
-    .adv-btn {
-      text-align: left;
-      padding: 10px 13px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(15, 23, 42, 0.72);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
+    .doc-title-text {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
     }
-    .adv-btn.active {
-      border-color: var(--emerald);
-      background: rgba(34, 197, 94, 0.16);
-      color: #ffffff;
+    .doc-category-pill {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: #e9eef6;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .advisor-result {
-      background: rgba(7, 11, 20, 0.85);
-      border: 1px solid rgba(74, 222, 128, 0.32);
-      border-radius: 12px;
-      padding: 16px 18px;
-    }
-    .advisor-result h4 { margin: 0 0 8px; color: var(--emerald); font-size: 15px; }
-    .advisor-result p { margin: 0 0 10px; font-size: 13px; color: #cbd5e1; }
-    .code-snippet {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      background: #04070f;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: var(--cyan);
-      overflow-x: auto;
-      white-space: pre;
+    .doc-subtitle {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Quick Constants Table */
-    .ref-table {
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Search Box */
+    .search-wrap {
+      position: relative;
+      width: 280px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+      width: 15px;
+      height: 15px;
+    }
+    .search-input {
       width: 100%;
-      border-collapse: collapse;
-      background: var(--bg-panel);
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      font-size: 12.5px;
+      height: 36px;
+      padding: 0 36px 0 36px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--bg-toolbar);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .ref-table th, .ref-table td {
-      padding: 10px 14px;
-      text-align: left;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    .search-input::placeholder {
+      color: var(--ink-muted);
     }
-    .ref-table th {
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--sky);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+    .search-input:focus {
+      background: var(--bg-paper);
+      border-color: var(--border-subtle);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
     }
-    .ref-table td code {
-      font-family: var(--mono);
-      color: var(--gold);
-      background: rgba(250, 204, 21, 0.1);
+    .search-kbd {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
       padding: 1px 5px;
+      pointer-events: none;
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: 42px;
+      left: 0;
+      right: 0;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+      max-height: 380px;
+      overflow-y: auto;
+      z-index: 200;
+      display: none;
+      padding: 6px;
+    }
+    .search-dropdown.open {
+      display: block;
+    }
+    .search-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+    }
+    .search-item:hover {
+      background: var(--bg-hover);
+    }
+    .search-item-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+    .search-item-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .search-empty {
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Header Action Buttons */
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-paper);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .header-btn:hover {
+      background: var(--bg-hover);
+      text-decoration: none;
+    }
+    .header-btn.primary {
+      background: #c2e7ff;
+      border-color: transparent;
+      color: #001d35;
+    }
+    .header-btn.primary:hover {
+      background: #b0defc;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Compact Google Docs Pill Toolbar */
+    .docs-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 2px 16px 10px;
+      padding: 4px 12px;
+      min-height: 40px;
+      background: var(--bg-toolbar);
+      border-radius: 24px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .toolbar-divider {
+      width: 1px;
+      height: 20px;
+      background: #c7cdd6;
+      margin: 0 6px;
+      flex-shrink: 0;
+    }
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+    .tb-btn:hover:not(:disabled) {
+      background: rgba(31, 31, 31, 0.08);
+      color: var(--ink-primary);
+    }
+    .tb-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .tb-btn.active {
+      background: var(--bg-active);
+      color: var(--ink-active);
+    }
+    .zoom-display {
+      min-width: 44px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      user-select: none;
+    }
+    .toolbar-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-right: 6px;
+      white-space: nowrap;
+    }
+
+    /* Main Workspace (Sidebar + Paper Sheet) */
+    .workspace-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Left Sidebar: Document Tabs & Outline */
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      padding: 4px 10px 16px 14px;
+      overflow-y: auto;
+      transition: width 0.18s ease, padding 0.18s ease, opacity 0.18s ease;
+    }
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 12px 10px 6px;
+    }
+    .sidebar-section-label:first-child {
+      padding-top: 4px;
+    }
+
+    .doc-nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .doc-nav-item {
+      margin-bottom: 1px;
+    }
+    .doc-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .doc-nav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+    .doc-nav-btn.active {
+      background: var(--bg-active);
+      color: var(--ink-active);
+      font-weight: 600;
+    }
+    .doc-nav-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.72;
+    }
+    .doc-nav-btn.active .doc-nav-icon {
+      opacity: 1;
+      color: var(--accent);
+    }
+    .doc-nav-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Outline nested inside sidebar */
+    .outline-panel {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .outline-header {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 4px 10px 6px;
+    }
+    .outline-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .outline-link {
+      display: block;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .outline-link:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+    .outline-link.active {
+      color: var(--accent);
+      font-weight: 600;
+      background: rgba(26, 115, 232, 0.08);
+    }
+    .outline-link.lvl-2 { padding-left: 16px; }
+    .outline-link.lvl-3 { padding-left: 28px; font-size: 12px; color: var(--ink-muted); }
+
+    /* Scrollable Document Canvas */
+    .document-viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 28px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      scroll-behavior: smooth;
+    }
+
+    /* The Paper Sheet (Standard Letter 816px vs Pageless 1080px) */
+    .paper-sheet {
+      width: 100%;
+      max-width: 816px;
+      min-height: calc(100vh - 140px);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-paper);
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(60, 64, 67, 0.12), 0 1px 2px rgba(60, 64, 67, 0.06);
+      padding: 56px 72px 72px;
+      transition: max-width 0.2s ease, padding 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .paper-sheet.pageless {
+      max-width: 1080px;
+      border-color: transparent;
+      box-shadow: none;
+      border-radius: 12px;
+      padding: 36px 56px 64px;
+    }
+
+    /* Document Prose Typography */
+    .doc-content {
+      font-size: calc(15px * var(--doc-scale));
+      line-height: 1.72;
+      color: var(--ink-primary);
+      word-wrap: break-word;
+    }
+
+    .doc-content > :first-child {
+      margin-top: 0;
+    }
+
+    .doc-content h1 {
+      font-size: 1.9em;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #111827;
+      margin: 0 0 0.7em;
+      padding-bottom: 0.35em;
+      border-bottom: 1px solid var(--border-subtle);
+      letter-spacing: -0.015em;
+    }
+
+    .doc-content h2 {
+      font-size: 1.38em;
+      font-weight: 600;
+      line-height: 1.32;
+      color: #111827;
+      margin: 1.8em 0 0.6em;
+      padding-bottom: 0.25em;
+      border-bottom: 1px solid #eef0f3;
+      scroll-margin-top: 18px;
+    }
+
+    .doc-content h3 {
+      font-size: 1.14em;
+      font-weight: 600;
+      line-height: 1.38;
+      color: #1f2937;
+      margin: 1.45em 0 0.45em;
+      scroll-margin-top: 18px;
+    }
+
+    .doc-content h4 {
+      font-size: 1em;
+      font-weight: 600;
+      color: #374151;
+      margin: 1.2em 0 0.4em;
+      scroll-margin-top: 18px;
+    }
+
+    .doc-content p {
+      margin: 0 0 0.95em;
+    }
+
+    .doc-content a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .doc-content a:hover {
+      text-decoration: underline;
+    }
+
+    .doc-content ul, .doc-content ol {
+      margin: 0 0 1em;
+      padding-left: 1.65em;
+    }
+    .doc-content li {
+      margin-bottom: 0.35em;
+    }
+    .doc-content li > ul, .doc-content li > ol {
+      margin-top: 0.35em;
+      margin-bottom: 0.35em;
+    }
+
+    .doc-content blockquote {
+      margin: 1.1em 0;
+      padding: 10px 16px;
+      border-left: 3px solid var(--accent);
+      background: #f4f8fe;
+      border-radius: 0 6px 6px 0;
+      color: var(--ink-secondary);
+    }
+    .doc-content blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .doc-content hr {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: 1.8em 0;
+    }
+
+    /* Inline Code & Code Blocks */
+    .doc-content code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: #f1f3f4;
+      color: #1f1f1f;
+      padding: 2px 5px;
       border-radius: 4px;
     }
 
-    /* Inline Markdown Reader Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 16, 0.84);
-      backdrop-filter: blur(10px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 20px;
+    .code-block-wrap {
+      position: relative;
+      margin: 1.15em 0;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: min(1040px, 96vw);
-      height: min(88vh, 920px);
-      background: #0b1120;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 16px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+    .doc-content pre {
+      margin: 0;
+      padding: 14px 16px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.55;
     }
-    .modal-header {
-      padding: 14px 20px;
-      background: rgba(15, 23, 42, 0.95);
-      border-bottom: 1px solid var(--border);
+    .doc-content pre code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: 0.85em;
+      color: inherit;
+    }
+    .copy-code-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 9px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s ease, background 0.12s ease;
+    }
+    .code-block-wrap:hover .copy-code-btn,
+    .copy-code-btn:focus {
+      opacity: 1;
+    }
+    .copy-code-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    /* Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1.2em 0;
+    }
+    .doc-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92em;
+      line-height: 1.5;
+    }
+    .doc-content th, .doc-content td {
+      border: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .doc-content th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .doc-content tr:nth-child(even) td {
+      background: #fcfdfe;
+    }
+
+    /* Math Display */
+    .math-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+      margin: 0.8em 0;
+      text-align: center;
+    }
+
+    /* Mermaid Diagrams */
+    .mermaid-wrap {
+      margin: 1.3em 0;
+      padding: 16px;
+      background: #fafbfc;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    /* Document Footer Pagination */
+    .doc-footer-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
     }
-    .modal-body {
-      padding: 22px 28px;
-      overflow-y: auto;
-      flex: 1;
-      font-size: 14px;
-      color: #dbe4f0;
-    }
-    .modal-body pre {
-      background: #050811;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      padding: 14px;
-      border-radius: 10px;
-      overflow-x: auto;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #7dd3fc;
-    }
-    .modal-body code {
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: #fde047;
-    }
-    .modal-body h1, .modal-body h2, .modal-body h3 { color: #f8fafc; margin-top: 1.3em; }
-    .modal-body h2 { border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 5px; }
-    .modal-footer {
-      padding: 10px 20px;
-      background: rgba(15, 23, 42, 0.9);
-      border-top: 1px solid var(--border);
+    .footer-nav-btn {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      cursor: pointer;
+      text-align: left;
+      max-width: 48%;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .footer-nav-btn:hover {
+      background: var(--bg-app);
+      border-color: #c4c9d1;
+    }
+    .footer-nav-btn.next {
+      text-align: right;
+      margin-left: auto;
+    }
+    .footer-nav-dir {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .footer-nav-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    /* Local file:// Notice */
+    .local-notice {
+      padding: 20px 24px;
+      background: #fef7e0;
+      border: 1px solid #f6d57a;
+      border-radius: 8px;
+      color: #3c3008;
+      margin-bottom: 20px;
+    }
+    .local-notice h3 {
+      margin: 0 0 8px;
+      color: #3c3008;
+    }
+    .local-notice pre {
+      background: #ffffff;
+      border-color: #e6cf8b;
+    }
+
+    /* Loading State */
+    .loading-state {
+      padding: 40px 0;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .paper-sheet {
+        padding: 36px 32px 52px;
+      }
+      .search-wrap {
+        width: 200px;
+      }
+    }
+    @media (max-width: 720px) {
+      .sidebar {
+        position: fixed;
+        top: 106px;
+        bottom: 0;
+        left: 0;
+        z-index: 150;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.14);
+        border-right: 1px solid var(--border-subtle);
+      }
+      .paper-sheet {
+        padding: 24px 20px 44px;
+      }
+      .document-viewport {
+        padding: 8px 10px 48px;
+      }
+      .doc-category-pill, .search-kbd, .toolbar-meta {
+        display: none;
+      }
+      .search-wrap {
+        width: 150px;
+      }
+    }
+
+    /* Clean Print Layout (prints like a real paper document) */
+    @media print {
+      html, body {
+        height: auto;
+        overflow: visible;
+        background: #ffffff;
+      }
+      .top-header, .docs-toolbar, .sidebar, .doc-footer-nav, .copy-code-btn {
+        display: none !important;
+      }
+      .app-shell, .workspace-body, .document-viewport {
+        display: block;
+        height: auto;
+        overflow: visible;
+        padding: 0;
+        margin: 0;
+      }
+      .paper-sheet, .paper-sheet.pageless {
+        max-width: 100%;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <!-- Hero Header -->
-    <header class="hero">
-      <div class="hero-top">
-        <div class="brand">
-          <span class="brand-dot"></span>
-          <h1>CRITICALITY v2 — DOCUMENTATION DASHBOARD</h1>
-          <span class="badge">IsingPhaseSim.jl</span>
-          <span class="badge green">Criticality Web</span>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="docs-logo" id="homeLogoBtn" title="Documentation Home">
+          <!-- Standard Blue Document Icon -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z" fill="#2684FC" />
+            <path d="M14 2V8H20L14 2Z" fill="#0052CC" />
+            <path d="M7.5 12.5H16.5M7.5 15.5H16.5M7.5 18.5H13.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
         </div>
-        <div class="btn-group">
-          <a class="btn" href="./README.md">GitHub Hub (README.md)</a>
-          <a class="btn secondary" href="../README.md">Repo Root</a>
+        <div class="doc-title-block">
+          <div class="doc-title-row">
+            <h1 class="doc-title-text" id="headerDocTitle">Criticality v2 Documentation</h1>
+            <span class="doc-category-pill" id="headerDocCategory">Overview</span>
+          </div>
+          <div class="doc-subtitle" id="headerDocPath">docs/README.md</div>
         </div>
       </div>
-      <p class="hero-sub">
-        Smart, contextual knowledge portal for both <strong>public users &amp; physicists</strong> and
-        <strong>core developers picking up the project cold</strong>. Switch personas below to tailor reading paths,
-        search across equations, Julia exports, and TypeScript Web Worker contracts, or use the interactive Algorithm Advisor.
-      </p>
-      <div class="metrics-strip">
-        <div class="metric">
-          <div class="metric-label">Dual Runtimes</div>
-          <div class="metric-val">Julia 1.9+ &amp; TS/React</div>
+
+      <div class="header-right">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" class="search-input" type="search" placeholder="Search documentation..." autocomplete="off" />
+          <span class="search-kbd">/</span>
+          <div class="search-dropdown" id="searchDropdown"></div>
         </div>
-        <div class="metric">
-          <div class="metric-label">Monte Carlo Kernels</div>
-          <div class="metric-val">7 Verified Algorithms</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Lattice Geometries</div>
-          <div class="metric-val">Sq · Tri · HC · Kag · 3D</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Verification Suite</div>
-          <div class="metric-val" style="color: var(--emerald)">4,806 / 4,806 Pass</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Web Bundle</div>
-          <div class="metric-val" style="color: var(--cyan)">0-Server GH Pages</div>
-        </div>
+
+        <a class="header-btn" id="openRawLink" href="./README.md" target="_blank" rel="noopener">Open .md</a>
+        <button class="header-btn primary" id="printBtn" type="button" title="Print or Save as PDF">Print</button>
       </div>
     </header>
 
-    <!-- Persona & Search Toolbar -->
-    <section class="toolbar">
-      <div class="personas" id="personaBar">
-        <span class="persona-label">Perspective:</span>
-        <button class="pill-btn active" data-persona="all">All Docs</button>
-        <button class="pill-btn" data-persona="user">Public User</button>
-        <button class="pill-btn" data-persona="physicist">Physicist / Theory</button>
-        <button class="pill-btn" data-persona="systems">Systems / Perf</button>
-        <button class="pill-btn" data-persona="maintainer">Pick Up Cold (Dev)</button>
+    <!-- Google Docs Pill Toolbar -->
+    <div class="docs-toolbar" role="toolbar" aria-label="Document controls">
+      <div class="toolbar-group">
+        <button class="tb-btn active" id="toggleSidebarBtn" type="button" title="Toggle navigation and outline sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+          <span>Sidebar</span>
+        </button>
+
+        <div class="toolbar-divider"></div>
+
+        <button class="tb-btn" id="prevDocBtn" type="button" title="Previous document">← Prev</button>
+        <button class="tb-btn" id="nextDocBtn" type="button" title="Next document">Next →</button>
+
+        <div class="toolbar-divider"></div>
+
+        <button class="tb-btn" id="zoomOutBtn" type="button" title="Decrease font size">A−</button>
+        <span class="zoom-display" id="zoomDisplay">100%</span>
+        <button class="tb-btn" id="zoomInBtn" type="button" title="Increase font size">A+</button>
+
+        <div class="toolbar-divider"></div>
+
+        <button class="tb-btn active" id="pageModeBtn" type="button" title="Standard letter page width (816px)">Page</button>
+        <button class="tb-btn" id="pagelessModeBtn" type="button" title="Wide pageless view (1080px)">Pageless</button>
       </div>
-      <div class="search-box">
-        <input id="searchInput" type="search" placeholder="Search docs, equations (Tc, U4, ξ, τ_int), APIs (wolff_step!, fft2d)..." />
-      </div>
-    </section>
 
-    <!-- Dynamic Contextual Reading Path Banner -->
-    <section class="context-banner" id="contextBanner"></section>
-
-    <!-- Primary Documentation Cards -->
-    <div class="section-title">
-      <span>Core Documentation Suite</span>
-      <span id="resultCount" style="font-family: var(--mono); color: var(--muted); font-size: 11.5px;"></span>
+      <div class="toolbar-meta" id="docStats">Loading...</div>
     </div>
-    <section class="card-grid" id="docGrid"></section>
 
-    <!-- Contextual Algorithm Advisor -->
-    <div class="section-title">
-      <span>Interactive Contextual Advisor — Which Algorithm &amp; Doc Should I Use?</span>
-      <span class="badge green">Physics + Engineering Routing</span>
-    </div>
-    <section class="advisor">
-      <div class="advisor-choices" id="advisorChoices"></div>
-      <div class="advisor-result" id="advisorResult"></div>
-    </section>
-
-    <!-- Quick Exact Constants & Parity Cheat Sheet -->
-    <div class="section-title">
-      <span>Exact Analytical Benchmark &amp; Dual-Runtime Parity Table</span>
-      <span class="badge gold">Mathematical Sanity Reference</span>
-    </div>
-    <table class="ref-table">
-      <thead>
-        <tr>
-          <th>Lattice</th>
-          <th>Sites N</th>
-          <th>Coord. z</th>
-          <th>Chromatic χ_c</th>
-          <th>Exact Critical Temp Tc (J=1, h=0)</th>
-          <th>Julia Constructor</th>
-          <th>Web Engine Type</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Square</strong></td>
-          <td><code>L²</code></td>
-          <td>4</td>
-          <td>2 (Bipartite)</td>
-          <td><code>2 / ln(1 + √2) ≈ 2.269185</code></td>
-          <td><code>SquareLattice(L)</code></td>
-          <td><code>'Square'</code></td>
-        </tr>
-        <tr>
-          <td><strong>Triangular</strong></td>
-          <td><code>L²</code></td>
-          <td>6</td>
-          <td>3 (Tripartite)</td>
-          <td><code>4 / ln(3) ≈ 3.640957</code></td>
-          <td><code>TriangularLattice(L)</code></td>
-          <td><code>'Triangular'</code></td>
-        </tr>
-        <tr>
-          <td><strong>Honeycomb</strong></td>
-          <td><code>2L²</code></td>
-          <td>3</td>
-          <td>2 (Bipartite)</td>
-          <td><code>2 / ln(2 + √3) ≈ 1.518651</code></td>
-          <td><code>HoneycombLattice(L)</code></td>
-          <td><code>'Honeycomb'</code></td>
-        </tr>
-        <tr>
-          <td><strong>Kagome</strong></td>
-          <td><code>3L²</code></td>
-          <td>4</td>
-          <td>3 (Tripartite)</td>
-          <td><code>4 / ln(3 + 2√3) ≈ 2.143319</code></td>
-          <td><code>KagomeLattice(L)</code></td>
-          <td><code>'Kagome'</code></td>
-        </tr>
-        <tr>
-          <td><strong>3D Cubic</strong></td>
-          <td><code>L³</code></td>
-          <td>6</td>
-          <td>2 (Bipartite)</td>
-          <td><code>≈ 4.511523</code> (3D Ising)</td>
-          <td><code>CubicLattice(L)</code></td>
-          <td><em>Julia-only</em></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Inline Reader Modal -->
-  <div class="modal-backdrop" id="readerModal">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <strong id="modalTitle" style="color: #f8fafc; font-size: 15px;"></strong>
-          <span id="modalPath" style="font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-left: 10px;"></span>
+    <!-- Main Body -->
+    <div class="workspace-body">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+        <nav id="docNavContainer"></nav>
+        <div class="outline-panel" id="outlinePanel">
+          <div class="outline-header">Document Outline</div>
+          <ul class="outline-list" id="outlineList"></ul>
         </div>
-        <div class="btn-group">
-          <a id="modalRawLink" class="btn secondary" href="#" target="_blank">Open .md File</a>
-          <button class="btn" id="closeModalBtn">Close (Esc)</button>
-        </div>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
-      <div class="modal-footer" id="modalRelated"></div>
+      </aside>
+
+      <!-- Main Paper Viewport -->
+      <main class="document-viewport" id="documentViewport">
+        <article class="paper-sheet" id="paperSheet">
+          <div class="doc-content" id="docContent">
+            <div class="loading-state">Loading documentation...</div>
+          </div>
+          <div class="doc-footer-nav" id="docFooterNav"></div>
+        </article>
+      </main>
     </div>
   </div>
 
   <script>
-    const DOCS = [
+    const DOC_CATALOG = [
+      {
+        id: 'home',
+        title: 'Documentation Hub',
+        section: 'Overview',
+        path: './README.md',
+        keywords: ['hub', 'overview', 'tracks', 'catalog', 'routing', 'knowledge graph']
+      },
       {
         id: 'quickstart',
-        title: 'Quickstart & Installation Guide',
-        category: 'User Guide',
-        badgeClass: 'green',
+        title: 'Quickstart & Installation',
+        section: 'User Guide',
         path: './user-guide/quickstart.md',
-        readTime: '5 min',
-        personas: ['user', 'physicist', 'maintainer'],
-        desc: 'Run the standalone Web Lab locally or on your LAN (tablets/phones), install IsingPhaseSim.jl, execute the 4,806-test suite, and regenerate presets.json.',
-        keywords: ['install', 'npm run dev', 'host 0.0.0.0', 'lan', 'julia', 'runtests', 'presets.json', 'github pages', 'quickstart', 'troubleshooting'],
-        related: ['web-lab', 'julia-tutorials', 'handbook']
+        keywords: ['install', 'npm run dev', 'lan', 'julia', 'runtests', 'presets.json', 'github pages']
       },
       {
         id: 'web-lab',
-        title: 'Interactive Web Laboratory Manual',
-        category: 'User Guide',
-        badgeClass: 'green',
+        title: 'Web Laboratory Manual',
+        section: 'User Guide',
         path: './user-guide/web-laboratory.md',
-        readTime: '10 min',
-        personas: ['user', 'physicist'],
-        desc: 'Master the full-screen 2D geometric canvas, 4 live color modes (Spin, Clusters, Local Energy, Activity), satisfied/frustrated bond layers, all 6 floating windows, and 5-minute guided experiments.',
-        keywords: ['canvas', 'color mode', 'clusters', 'percolation', 'bonds', 'frustrated', 'zen mode', 'touch', 'pan', 'zoom', 'thermodynamics', 'rg', 'fss', 'wang-landau'],
-        related: ['quickstart', 'stat-mech', 'web-arch']
+        keywords: ['canvas', 'color mode', 'clusters', 'percolation', 'bonds', 'windows', 'experiments']
       },
       {
         id: 'julia-tutorials',
-        title: 'Julia Computational Physics Tutorials',
-        category: 'User Guide',
-        badgeClass: 'green',
+        title: 'Julia Physics Tutorials',
+        section: 'User Guide',
         path: './user-guide/julia-tutorials.md',
-        readTime: '12 min',
-        personas: ['user', 'physicist', 'maintainer'],
-        desc: 'Five reproducible Julia workflows: zero-alloc sampling + Jackknife errors, multi-threaded T-sweeps, Binder FSS collapse, Wang-Landau canonical reweighting, and Parallel Tempering on frustrated Kagome.',
-        keywords: ['julia', 'tutorial', 'ObservableSet', 'jackknife_error', 'run_temperature_sweep', 'finite_size_scaling', 'wang_landau_simulation', 'parallel_tempering_step!', 'block_spin_rg'],
-        related: ['quickstart', 'api', 'algorithms']
+        keywords: ['julia', 'jackknife', 'temperature sweep', 'fss', 'wang-landau', 'parallel tempering', 'rg']
       },
       {
         id: 'stat-mech',
-        title: 'Statistical Mechanics & Critical Phenomena',
-        category: 'Theory',
-        badgeClass: 'gold',
+        title: 'Statistical Mechanics & Criticality',
+        section: 'Theory',
         path: './theory/statistical-mechanics.md',
-        readTime: '15 min',
-        personas: ['physicist', 'user'],
-        desc: 'Exact derivations of the Ising Hamiltonian, fluctuation-dissipation identities (Cv, χ), Kramers-Wannier & star-triangle Tc values, 2D/3D critical exponents, Binder cumulant U4, geometric frustration, and Kadanoff RG.',
-        keywords: ['hamiltonian', 'partition function', 'Tc', 'onsager', 'kramers-wannier', 'universality', 'exponents', 'nu', 'beta', 'gamma', 'binder', 'U4', 'frustration', 'landau', 'F(m)', 'rg'],
-        related: ['algorithms', 'web-lab', 'julia-tutorials']
+        keywords: ['hamiltonian', 'Tc', 'onsager', 'kramers-wannier', 'exponents', 'binder', 'U4', 'frustration', 'landau']
       },
       {
         id: 'algorithms',
-        title: 'MCMC, Graph & Spectral Algorithms Reference',
-        category: 'Theory',
-        badgeClass: 'gold',
+        title: 'MCMC, Graph & Spectral Algorithms',
+        section: 'Theory',
         path: './theory/algorithms-and-estimators.md',
-        readTime: '18 min',
-        personas: ['physicist', 'systems', 'maintainer'],
-        desc: 'Rigorous detailed-balance proofs for all 7 MC algorithms (including h≠0 Wolff, Swendsen-Wang conditional field Heat-Bath, Z₂ gauge stabilization), Hoshen-Kopelman, arbitrary-L 2D FFT, ξ_2nd, Madras-Sokal τ_int, and Jackknife.',
-        keywords: ['metropolis', 'glauber', 'checkerboard', 'wolff', 'swendsen-wang', 'detailed balance', 'stopping-time', 'z2 gauge', 'parallel tempering', 'wang-landau', 'hoshen-kopelman', 'fft', 'wiener-khinchin', 'xi', 'ornstein-zernike', 'tau_int', 'madras-sokal', 'jackknife'],
-        related: ['stat-mech', 'engineering', 'api']
+        keywords: ['metropolis', 'glauber', 'checkerboard', 'wolff', 'swendsen-wang', 'detailed balance', 'hoshen-kopelman', 'fft', 'xi', 'tau_int', 'jackknife']
       },
       {
         id: 'engineering',
-        title: 'Systems Architecture & Performance Optimization',
-        category: 'Architecture',
-        badgeClass: 'violet',
+        title: 'Systems & Optimization',
+        section: 'Architecture',
         path: './architecture/engineering-and-optimization.md',
-        readTime: '12 min',
-        personas: ['systems', 'maintainer'],
-        desc: 'Column-major Matrix{Int32} vs. row-major Int32Array cache-line packing, zero-alloc MCWorkspace/SimEngineBuffers, Boltzmann LUTs, O(|C|) Wolff discovery-flip, Xoshiro128**, hybrid arbitrary-L DFT/FFT, and Canvas fast paths.',
-        keywords: ['cache', 'Matrix{Int32}', 'Int32Array', 'MCWorkspace', 'SimEngineBuffers', 'zero-allocation', 'LUT', 'boltzmann', 'Xoshiro128', 'fft2d', 'dftCache', 'ImageData', 'threads'],
-        related: ['web-arch', 'algorithms', 'handbook']
+        keywords: ['cache', 'Matrix{Int32}', 'Int32Array', 'MCWorkspace', 'zero-allocation', 'LUT', 'Xoshiro128', 'fft2d']
       },
       {
         id: 'web-arch',
-        title: 'Web Worker Concurrency, Canvas & UI Architecture',
-        category: 'Architecture',
-        badgeClass: 'violet',
+        title: 'Web Worker & UI Architecture',
+        section: 'Architecture',
         path: './architecture/web-worker-and-ui.md',
-        readTime: '12 min',
-        personas: ['systems', 'maintainer'],
-        desc: '3-thread topology, complete postMessage protocol, strict single-timer / single-RAF ACK_FRAME backpressure invariants, EMA spectral accumulator, world-to-screen Canvas math, Pointer Events window manager, and GH Pages CI/CD.',
-        keywords: ['web worker', 'simulation.worker', 'sweep.worker', 'ACK_FRAME', 'backpressure', 'postMessage', 'EMA', 'LatticeCanvas', 'FloatingWindow', 'Pointer Events', 'deploy-web.yml', 'vite'],
-        related: ['engineering', 'api', 'handbook']
+        keywords: ['web worker', 'ACK_FRAME', 'backpressure', 'postMessage', 'LatticeCanvas', 'FloatingWindow', 'vite']
       },
       {
         id: 'api',
-        title: 'Complete Dual-Runtime API Reference',
-        category: 'API Reference',
-        badgeClass: '',
+        title: 'Dual-Runtime API Reference',
+        section: 'API Reference',
         path: './api/reference.md',
-        readTime: 'Reference',
-        personas: ['physicist', 'systems', 'maintainer'],
-        desc: 'Exhaustive symbol, signature, return-type, and complexity catalog covering 100% of exported Julia functions/structs in IsingPhaseSim.jl and every TypeScript engine module & useSimulation() store hook.',
-        keywords: ['api', 'export', 'SquareLattice', 'TriangularLattice', 'HoneycombLattice', 'KagomeLattice', 'CubicLattice', 'mc_sweep!', 'wolff_step!', 'identify_clusters', 'structure_factor_2d', 'useSimulation', 'LatticeTopology'],
-        related: ['julia-tutorials', 'handbook', 'algorithms']
+        keywords: ['api', 'export', 'SquareLattice', 'TriangularLattice', 'HoneycombLattice', 'KagomeLattice', 'CubicLattice', 'mc_sweep!', 'useSimulation']
       },
       {
         id: 'handbook',
-        title: 'Developer Continuation & Extension Handbook',
-        category: 'Contributing',
-        badgeClass: 'rose',
+        title: 'Developer Handbook',
+        section: 'Contributing',
         path: './contributing/developer-handbook.md',
-        readTime: '12 min',
-        personas: ['maintainer', 'systems'],
-        desc: 'Pick up the project cold: complete annotated repo map, 4,806-test verification gates, cookbooks for adding lattices/kernels/windows, 4 critical code invariants, v2.1/v3 roadmap, and release checklist.',
-        keywords: ['repo map', 'cookbook', 'add lattice', 'add algorithm', 'add window', 'invariants', 'roadmap', 'release', 'tests', 'pick up', 'contributing'],
-        related: ['api', 'engineering', 'web-arch']
+        keywords: ['repo map', 'cookbook', 'invariants', 'roadmap', 'tests', 'contributing']
       },
       {
-        id: 'v1-audit',
-        title: 'Historical Dossiers: v1 Audit & Bug Report (BUG-01..10)',
-        category: 'Archive',
-        badgeClass: 'rose',
+        id: 'manual-v2',
+        title: 'Technical Manual (v2)',
+        section: 'Historical Dossiers',
+        path: '../TECHNICAL_MANUAL_v2.md',
+        keywords: ['manual', 'v2', 'condensed']
+      },
+      {
+        id: 'arch-v2',
+        title: 'Architecture Blueprint (v2)',
+        section: 'Historical Dossiers',
+        path: '../ARCHITECTURE_v2.md',
+        keywords: ['architecture', 'blueprint', 'decisions', 'v2']
+      },
+      {
+        id: 'bug-report-v1',
+        title: 'v1 Bug Report (BUG-01..10)',
+        section: 'Historical Dossiers',
         path: '../BUG_REPORT_v1.md',
-        readTime: 'Archive',
-        personas: ['maintainer', 'physicist'],
-        desc: 'Original v1 bug derivations (BUG-01 through BUG-10) explaining every mathematical & algorithmic defect fixed during the v2 overhaul—essential context to prevent regressions.',
-        keywords: ['BUG-01', 'BUG-02', 'BUG-03', 'BUG-04', 'BUG-05', 'BUG-06', 'BUG-07', 'BUG-08', 'BUG-09', 'BUG-10', 'audit', 'v1', 'history'],
-        related: ['algorithms', 'handbook']
+        keywords: ['BUG-01', 'BUG-10', 'audit', 'v1', 'regressions']
+      },
+      {
+        id: 'report-v1',
+        title: 'v1 Baseline Audit Report',
+        section: 'Historical Dossiers',
+        path: '../REPORT_v1.md',
+        keywords: ['report', 'audit', 'v1', 'baseline']
       }
     ];
 
-    const PERSONA_CONTEXT = {
-      all: {
-        label: 'Full Documentation Suite (10 Modules)',
-        summary: 'Viewing every user guide, mathematical derivation, optimization deep-dive, API reference, and maintainer handbook.',
-        steps: ['quickstart', 'web-lab', 'stat-mech', 'algorithms', 'engineering', 'handbook']
-      },
-      user: {
-        label: 'Public User & Explorer Track',
-        summary: 'Recommended flow to launch Criticality Web immediately, understand all visual layers, and run guided criticality experiments.',
-        steps: ['quickstart', 'web-lab', 'stat-mech']
-      },
-      physicist: {
-        label: 'Computational Physicist & Researcher Track',
-        summary: 'Exact analytical benchmarks, detailed-balance proofs under h ≠ 0, multi-threaded Julia sweeps, and Binder FSS collapse workflows.',
-        steps: ['julia-tutorials', 'stat-mech', 'algorithms', 'api']
-      },
-      systems: {
-        label: 'Systems & Performance Engineering Track',
-        summary: 'Cache-line memory layouts, zero-allocation workspaces, Boltzmann LUTs, hybrid arbitrary-L FFT, and 3-thread ACK_FRAME concurrency.',
-        steps: ['engineering', 'web-arch', 'algorithms', 'api']
-      },
-      maintainer: {
-        label: 'Developer "Pick Up Where Left Off" Track',
-        summary: 'Fastest way to orient in the repository, verify all 4,806 tests + Vite build, review critical invariants, and extend the codebase.',
-        steps: ['handbook', 'api', 'web-arch', 'v1-audit']
-      }
+    const state = {
+      activeId: 'home',
+      zoom: 1.0,
+      pageless: false,
+      sidebarOpen: window.innerWidth > 720,
+      cache: new Map()
     };
 
-    const ADVISOR_SCENARIOS = [
-      {
-        id: 'tc-ferro',
-        label: 'Ferromagnet near Tc (h = 0, J > 0)',
-        algo: 'Wolff Single-Cluster or Swendsen-Wang Multi-Cluster',
-        why: 'Eliminates critical slowing down by reducing dynamical exponent z_dyn from ~2.167 (Metropolis) to ~0.25. Both engines use exact Fortuin-Kasteleyn bond probability p_add = 1 - exp(-2β|J|).',
-        snippet: 'mc_sweep!(lat, IsingModel(J=1.0, h=0.0), 1.0/Tc, :swendsen_wang, ws)',
-        docs: ['algorithms', 'julia-tutorials']
-      },
-      {
-        id: 'external-field',
-        label: 'Non-Zero External Magnetic Field (h ≠ 0)',
-        algo: 'Swendsen-Wang (Conditional Field Heat-Bath) or Wolff (Zeeman Check) or Metropolis',
-        why: 'Criticality v2 implements exact detailed balance under h ≠ 0: Wolff applies A = min(1, exp(-β ΔE_h)) with O(|C|) revert, and Swendsen-Wang draws each cluster spin from P(s_r=+1) = 1/(1 + exp(-2βh|C_r|)). For very strong |h|, Metropolis/Checkerboard is fastest.',
-        snippet: 'mc_sweep!(lat, IsingModel(J=1.0, h=0.4), β, :swendsen_wang, ws)',
-        docs: ['algorithms', 'stat-mech']
-      },
-      {
-        id: 'frustrated',
-        label: 'Frustrated Antiferromagnet (J < 0 on Triangular / Kagome)',
-        algo: 'Parallel Tempering (Replica Exchange) + Metropolis / Checkerboard',
-        why: 'Odd 3-cycles frustrate Fortuin-Kasteleyn clusters, so Wolff/Swendsen-Wang automatically fall back to Metropolis. Parallel Tempering lets trapped low-T replicas diffuse through high-T states via exact swap acceptance exp((β_r - β_{r+1})(E_r - E_{r+1})).',
-        snippet: 'parallel_tempering_step!(replicas, IsingModel(J=-1.0), betas; parity=step)',
-        docs: ['stat-mech', 'julia-tutorials']
-      },
-      {
-        id: 'all-temp',
-        label: 'Continuous All-Temperature Free Energy F(T) & Cv(T) from One Run',
-        algo: 'Wang-Landau Flat-Histogram Density of States',
-        why: 'Reconstructs ln g(E) directly in energy space independent of T, then computes exact canonical reweighted <e>(T), Cv(T), and F(T) at any temperature via log-sum-exp stabilization.',
-        snippet: 'wl = wang_landau_simulation(lat, model; max_sweeps=5000); wl.reweight(2.269)',
-        docs: ['algorithms', 'julia-tutorials']
-      },
-      {
-        id: 'domain-coarsening',
-        label: 'Visualizing Physical Local Kinetics & Domain Coarsening',
-        algo: 'Metropolis-Hastings, Glauber, or Chromatic Checkerboard',
-        why: 'Cluster algorithms intentionally teleport across phase space (non-physical kinetics). Use Metropolis, Glauber, or Checkerboard to observe realistic local domain-wall diffusion, nucleation, and Ostwald coarsening.',
-        snippet: 'mc_sweep!(lat, model, β, :checkerboard)  # χ_c=2 (Sq/HC) or χ_c=3 (Tri/Kag)',
-        docs: ['web-lab', 'engineering']
-      }
-    ];
+    const el = {
+      headerDocTitle: document.getElementById('headerDocTitle'),
+      headerDocCategory: document.getElementById('headerDocCategory'),
+      headerDocPath: document.getElementById('headerDocPath'),
+      openRawLink: document.getElementById('openRawLink'),
+      printBtn: document.getElementById('printBtn'),
+      homeLogoBtn: document.getElementById('homeLogoBtn'),
+      searchInput: document.getElementById('searchInput'),
+      searchDropdown: document.getElementById('searchDropdown'),
+      toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+      prevDocBtn: document.getElementById('prevDocBtn'),
+      nextDocBtn: document.getElementById('nextDocBtn'),
+      zoomOutBtn: document.getElementById('zoomOutBtn'),
+      zoomInBtn: document.getElementById('zoomInBtn'),
+      zoomDisplay: document.getElementById('zoomDisplay'),
+      pageModeBtn: document.getElementById('pageModeBtn'),
+      pagelessModeBtn: document.getElementById('pagelessModeBtn'),
+      docStats: document.getElementById('docStats'),
+      sidebar: document.getElementById('sidebar'),
+      docNavContainer: document.getElementById('docNavContainer'),
+      outlinePanel: document.getElementById('outlinePanel'),
+      outlineList: document.getElementById('outlineList'),
+      documentViewport: document.getElementById('documentViewport'),
+      paperSheet: document.getElementById('paperSheet'),
+      docContent: document.getElementById('docContent'),
+      docFooterNav: document.getElementById('docFooterNav')
+    };
 
-    let activePersona = 'all';
-    let searchQuery = '';
-    let activeScenario = ADVISOR_SCENARIOS[0].id;
-
-    function renderContextBanner() {
-      const ctx = PERSONA_CONTEXT[activePersona];
-      const banner = document.getElementById('contextBanner');
-      const chipsHtml = ctx.steps.map((id, i) => {
-        const d = DOCS.find(x => x.id === id);
-        return `<span class="step-chip" onclick="openDocReader('${id}')">${i + 1}. ${d.title.split(' ')[0]} ${d.title.split(' ')[1] || ''}</span>` +
-          (i < ctx.steps.length - 1 ? '<span style="color:var(--dim)">→</span>' : '');
-      }).join('');
-
-      banner.innerHTML = `
-        <div>
-          <strong>${ctx.label}</strong>
-          <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${ctx.summary}</div>
-        </div>
-        <div class="context-path">${chipsHtml}</div>
-      `;
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function renderDocCards() {
-      const q = searchQuery.trim().toLowerCase();
-      const recIds = PERSONA_CONTEXT[activePersona].steps;
+    function slugify(text) {
+      return text
+        .toLowerCase()
+        .replace(/<[^>]+>/g, '')
+        .replace(/[^\w\s-]/g, '')
+        .trim()
+        .replace(/ /g, '-');
+    }
 
-      let filtered = DOCS.filter(d => {
-        const personaOk = activePersona === 'all' || d.personas.includes(activePersona);
-        if (!personaOk) return false;
-        if (!q) return true;
-        const hay = [d.title, d.category, d.desc, d.path, ...d.keywords].join(' ').toLowerCase();
-        return hay.includes(q);
+    function normalizePath(path) {
+      const url = new URL(path, window.location.href);
+      return url.pathname;
+    }
+
+    function findDocByPath(targetPath) {
+      try {
+        const targetNorm = normalizePath(targetPath);
+        return DOC_CATALOG.find(d => normalizePath(d.path) === targetNorm) || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function renderSidebarNav() {
+      const sections = [];
+      const sectionMap = new Map();
+      for (const doc of DOC_CATALOG) {
+        if (!sectionMap.has(doc.section)) {
+          sectionMap.set(doc.section, []);
+          sections.push(doc.section);
+        }
+        sectionMap.get(doc.section).push(doc);
+      }
+
+      const pageSvg = `<svg class="doc-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>`;
+
+      el.docNavContainer.innerHTML = sections.map(sec => {
+        const items = sectionMap.get(sec).map(d => `
+          <li class="doc-nav-item">
+            <button type="button" class="doc-nav-btn ${d.id === state.activeId ? 'active' : ''}" data-doc-id="${d.id}" title="${escapeHtml(d.title)}">
+              ${pageSvg}
+              <span class="doc-nav-label">${escapeHtml(d.title)}</span>
+            </button>
+          </li>
+        `).join('');
+        return `<div class="sidebar-section-label">${escapeHtml(sec)}</div><ul class="doc-nav-list">${items}</ul>`;
+      }).join('');
+    }
+
+    /* Protect LaTeX math from Marked.js before parsing, then render via KaTeX */
+    function renderMarkdownWithMath(rawMd) {
+      const fencedBlocks = [];
+      const inlineCodes = [];
+      const mathBlocks = [];
+
+      let text = rawMd.replace(/\r\n/g, '\n');
+
+      // 1. Temporarily mask fenced code blocks
+      text = text.replace(/```[\s\S]*?```/g, match => {
+        const idx = fencedBlocks.length;
+        fencedBlocks.push(match);
+        return `@@FENCE_${idx}@@`;
       });
 
-      // Sort recommended docs first for the active persona
-      filtered.sort((a, b) => {
-        const ia = recIds.indexOf(a.id);
-        const ib = recIds.indexOf(b.id);
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return 0;
+      // 2. Temporarily mask inline code spans
+      text = text.replace(/`[^`\n]+`/g, match => {
+        const idx = inlineCodes.length;
+        inlineCodes.push(match);
+        return `@@ICODE_${idx}@@`;
       });
 
-      document.getElementById('resultCount').textContent = `${filtered.length} of ${DOCS.length} documents shown`;
-      const grid = document.getElementById('docGrid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1; padding:24px; text-align:center; color:var(--muted); background:var(--bg-card); border-radius:12px; border:1px solid var(--border);">No documents match "<strong>${q}</strong>" in this perspective. Try switching to <strong>All Docs</strong>.</div>`;
+      // 3. Extract display math $$...$$
+      text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+        const idx = mathBlocks.length;
+        mathBlocks.push({ display: true, tex: tex.trim() });
+        return `\n\n@@MATH_${idx}@@\n\n`;
+      });
+
+      // 4. Extract inline math $...$ (avoiding escaped \$ and currency like $100)
+      text = text.replace(/(^|[^\\])\$(?!\s)([^$\n]+?)(?<!\s)(?<!\\)\$/g, (match, prefix, tex) => {
+        const idx = mathBlocks.length;
+        mathBlocks.push({ display: false, tex: tex.trim() });
+        return `${prefix}@@MATH_${idx}@@`;
+      });
+
+      // 5. Restore inline code and fenced blocks so Marked parses them cleanly
+      text = text.replace(/@@ICODE_(\d+)@@/g, (_, i) => inlineCodes[Number(i)]);
+      text = text.replace(/@@FENCE_(\d+)@@/g, (_, i) => fencedBlocks[Number(i)]);
+
+      // 6. Parse Markdown via Marked.js (or fallback)
+      let html = '';
+      if (window.marked && typeof window.marked.parse === 'function') {
+        html = window.marked.parse(text, { gfm: true, breaks: false });
+      } else {
+        html = `<pre>${escapeHtml(rawMd)}</pre>`;
+      }
+
+      // 7. Restore math placeholders with KaTeX rendering
+      html = html.replace(/(?:<p>)?@@MATH_(\d+)@@(?:<\/p>)?/g, (full, i) => {
+        const item = mathBlocks[Number(i)];
+        if (!item) return full;
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            const rendered = window.katex.renderToString(item.tex, {
+              displayMode: item.display,
+              throwOnError: false,
+              strict: false
+            });
+            return item.display ? `<div class="math-display">${rendered}</div>` : rendered;
+          } catch {
+            return `<code>${escapeHtml(item.tex)}</code>`;
+          }
+        }
+        return item.display
+          ? `<div class="math-display"><code>${escapeHtml(item.tex)}</code></div>`
+          : `<code>${escapeHtml(item.tex)}</code>`;
+      });
+
+      return html;
+    }
+
+    async function postProcessDocument(doc) {
+      // 1. Assign unique GitHub-style slug IDs to headings and build Outline
+      const slugCounts = new Map();
+      const headings = Array.from(el.docContent.querySelectorAll('h1, h2, h3, h4'));
+      const outlineItems = [];
+
+      for (const h of headings) {
+        const base = slugify(h.textContent || 'section');
+        const count = slugCounts.get(base) || 0;
+        slugCounts.set(base, count + 1);
+        const id = count === 0 ? base : `${base}-${count}`;
+        h.id = id;
+
+        const level = Number(h.tagName.slice(1));
+        if (level <= 3) {
+          outlineItems.push({ id, text: h.textContent.trim(), level });
+        }
+      }
+
+      if (outlineItems.length > 0) {
+        el.outlinePanel.style.display = 'block';
+        el.outlineList.innerHTML = outlineItems.map(item => `
+          <li>
+            <a class="outline-link lvl-${item.level}" href="#${escapeHtml(item.id)}" data-heading-id="${escapeHtml(item.id)}" title="${escapeHtml(item.text)}">
+              ${escapeHtml(item.text)}
+            </a>
+          </li>
+        `).join('');
+      } else {
+        el.outlinePanel.style.display = 'none';
+      }
+
+      // 2. Wrap tables for clean horizontal scrolling
+      el.docContent.querySelectorAll('table').forEach(tbl => {
+        if (tbl.parentElement && tbl.parentElement.classList.contains('table-scroll')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'table-scroll';
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      });
+
+      // 3. Mermaid diagrams + Syntax highlighting + Copy buttons
+      const mermaidNodes = [];
+      el.docContent.querySelectorAll('pre').forEach(pre => {
+        const code = pre.querySelector('code');
+        if (!code) return;
+
+        if (code.classList.contains('language-mermaid')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'mermaid-wrap';
+          const mDiv = document.createElement('div');
+          mDiv.className = 'mermaid';
+          mDiv.textContent = code.textContent || '';
+          wrap.appendChild(mDiv);
+          pre.replaceWith(wrap);
+          mermaidNodes.push(mDiv);
+          return;
+        }
+
+        if (window.hljs && typeof window.hljs.highlightElement === 'function') {
+          try {
+            window.hljs.highlightElement(code);
+          } catch { /* ignore unsupported language */ }
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block-wrap';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-code-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent || '');
+            copyBtn.textContent = 'Copied';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
+          } catch {
+            copyBtn.textContent = 'Failed';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
+          }
+        });
+        wrap.appendChild(copyBtn);
+      });
+
+      if (mermaidNodes.length > 0 && window.mermaid) {
+        try {
+          window.mermaid.initialize({
+            startOnLoad: false,
+            theme: 'default',
+            securityLevel: 'loose',
+            fontFamily: 'Inter, system-ui, sans-serif'
+          });
+          await window.mermaid.run({ nodes: mermaidNodes });
+        } catch { /* fallback shows source text */ }
+      }
+
+      // 4. Intercept internal .md and #anchor links
+      const docBaseUrl = new URL(doc.path, window.location.href);
+      el.docContent.querySelectorAll('a[href]').forEach(a => {
+        const rawHref = a.getAttribute('href');
+        if (!rawHref || /^https?:\/\//i.test(rawHref) || rawHref.startsWith('mailto:')) {
+          a.target = '_blank';
+          a.rel = 'noopener';
+          return;
+        }
+        if (rawHref.startsWith('#')) {
+          a.addEventListener('click', e => {
+            e.preventDefault();
+            scrollToHeading(rawHref.slice(1));
+          });
+          return;
+        }
+        if (rawHref.includes('.md')) {
+          const [relFile, anchor] = rawHref.split('#');
+          const resolved = new URL(relFile, docBaseUrl);
+          const matchedDoc = findDocByPath(resolved.href);
+          if (matchedDoc) {
+            a.addEventListener('click', e => {
+              e.preventDefault();
+              loadDocument(matchedDoc.id, anchor || null, true);
+            });
+            return;
+          }
+        }
+        // Resolve relative source links (e.g. ../../src/lattices.jl)
+        a.href = new URL(rawHref, docBaseUrl).href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+      });
+    }
+
+    function scrollToHeading(headingId) {
+      if (!headingId) return;
+      const target = document.getElementById(headingId) ||
+        Array.from(el.docContent.querySelectorAll('h1, h2, h3, h4')).find(h => h.id === slugify(headingId));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        highlightOutlineItem(target.id);
+      }
+    }
+
+    function highlightOutlineItem(headingId) {
+      el.outlineList.querySelectorAll('.outline-link').forEach(link => {
+        link.classList.toggle('active', link.dataset.headingId === headingId);
+      });
+    }
+
+    function updateScrollSpy() {
+      const headings = Array.from(el.docContent.querySelectorAll('h1[id], h2[id], h3[id]'));
+      if (headings.length === 0) return;
+      const viewportTop = el.documentViewport.getBoundingClientRect().top + 90;
+      let activeId = headings[0].id;
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top <= viewportTop) {
+          activeId = h.id;
+        } else {
+          break;
+        }
+      }
+      highlightOutlineItem(activeId);
+    }
+
+    function updatePagination(docIndex) {
+      const prev = docIndex > 0 ? DOC_CATALOG[docIndex - 1] : null;
+      const next = docIndex < DOC_CATALOG.length - 1 ? DOC_CATALOG[docIndex + 1] : null;
+
+      el.prevDocBtn.disabled = !prev;
+      el.nextDocBtn.disabled = !next;
+      el.prevDocBtn.onclick = prev ? () => loadDocument(prev.id, null, true) : null;
+      el.nextDocBtn.onclick = next ? () => loadDocument(next.id, null, true) : null;
+
+      let footerHtml = '';
+      if (prev) {
+        footerHtml += `
+          <button type="button" class="footer-nav-btn prev" onclick="loadDocument('${prev.id}', null, true)">
+            <span class="footer-nav-dir">← Previous</span>
+            <span class="footer-nav-title">${escapeHtml(prev.title)}</span>
+          </button>
+        `;
+      }
+      if (next) {
+        footerHtml += `
+          <button type="button" class="footer-nav-btn next" onclick="loadDocument('${next.id}', null, true)">
+            <span class="footer-nav-dir">Next →</span>
+            <span class="footer-nav-title">${escapeHtml(next.title)}</span>
+          </button>
+        `;
+      }
+      el.docFooterNav.innerHTML = footerHtml;
+    }
+
+    async function loadDocument(docId, anchor = null, pushHash = false) {
+      const idx = DOC_CATALOG.findIndex(d => d.id === docId);
+      const doc = idx !== -1 ? DOC_CATALOG[idx] : DOC_CATALOG[0];
+      const docIdx = idx !== -1 ? idx : 0;
+
+      state.activeId = doc.id;
+      renderSidebarNav();
+      updatePagination(docIdx);
+
+      el.headerDocTitle.textContent = doc.title;
+      el.headerDocCategory.textContent = doc.section;
+      el.headerDocPath.textContent = doc.path.replace(/^\.\//, 'docs/');
+      el.openRawLink.href = doc.path;
+      document.title = `${doc.title} — Criticality v2 Documentation`;
+
+      if (pushHash) {
+        const hashStr = anchor ? `#doc=${doc.id}&section=${encodeURIComponent(anchor)}` : `#doc=${doc.id}`;
+        if (window.location.hash !== hashStr) {
+          history.pushState(null, '', hashStr);
+        }
+      }
+
+      if (window.innerWidth <= 720 && state.sidebarOpen) {
+        setSidebarOpen(false);
+      }
+
+      el.docContent.innerHTML = `<div class="loading-state">Loading ${escapeHtml(doc.title)}...</div>`;
+      el.docStats.textContent = 'Loading...';
+
+      try {
+        let md = state.cache.get(doc.id);
+        if (!md) {
+          const res = await fetch(doc.path);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          md = await res.text();
+          state.cache.set(doc.id, md);
+        }
+
+        const words = md.trim().split(/\s+/).filter(Boolean).length;
+        const mins = Math.max(1, Math.round(words / 220));
+        el.docStats.textContent = `${words.toLocaleString()} words · ${mins} min read`;
+
+        el.docContent.innerHTML = renderMarkdownWithMath(md);
+        await postProcessDocument(doc);
+
+        if (anchor) {
+          setTimeout(() => scrollToHeading(anchor), 40);
+        } else {
+          el.documentViewport.scrollTop = 0;
+          updateScrollSpy();
+        }
+      } catch {
+        el.docStats.textContent = 'Local file mode';
+        el.outlinePanel.style.display = 'none';
+        el.docContent.innerHTML = `
+          <div class="local-notice">
+            <h3>Local <code>file://</code> Browser Restriction</h3>
+            <p>Your browser blocks loading local Markdown files over <code>file://</code> due to CORS security rules. Start a quick local HTTP server from the repository root to read all documents seamlessly:</p>
+            <pre><code>python3 -m http.server 8000</code></pre>
+            <p>Then open <a href="http://localhost:8000/docs/index.html">http://localhost:8000/docs/index.html</a>, or click <strong>Open .md</strong> in the top-right to open <code>${escapeHtml(doc.path)}</code> directly.</p>
+          </div>
+          <h1>${escapeHtml(doc.title)}</h1>
+          <p><strong>Section:</strong> ${escapeHtml(doc.section)}</p>
+          <p><strong>File:</strong> <a href="${escapeHtml(doc.path)}" target="_blank" rel="noopener">${escapeHtml(doc.path)}</a></p>
+        `;
+      }
+    }
+
+    function setSidebarOpen(open) {
+      state.sidebarOpen = open;
+      el.sidebar.classList.toggle('collapsed', !open);
+      el.toggleSidebarBtn.classList.toggle('active', open);
+    }
+
+    function setZoom(nextZoom) {
+      state.zoom = Math.min(1.3, Math.max(0.8, Math.round(nextZoom * 10) / 10));
+      document.documentElement.style.setProperty('--doc-scale', String(state.zoom));
+      el.zoomDisplay.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function setPageless(pageless) {
+      state.pageless = pageless;
+      el.paperSheet.classList.toggle('pageless', pageless);
+      el.pageModeBtn.classList.toggle('active', !pageless);
+      el.pagelessModeBtn.classList.toggle('active', pageless);
+    }
+
+    function updateSearchDropdown(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        el.searchDropdown.classList.remove('open');
+        el.searchDropdown.innerHTML = '';
         return;
       }
 
-      grid.innerHTML = filtered.map(d => {
-        const isRec = activePersona !== 'all' && recIds.includes(d.id);
-        const tagsHtml = d.keywords.slice(0, 6).map(k => `<span class="tag">${k}</span>`).join('');
-        return `
-          <article class="doc-card ${isRec ? 'recommended' : ''}">
-            <div>
-              <div class="card-head">
-                <h3>${d.title}</h3>
-                <span class="badge ${d.badgeClass}">${d.category}</span>
-              </div>
-              <p class="card-desc">${d.desc}</p>
-            </div>
-            <div>
-              <div class="tag-row" style="margin-bottom:12px;">${tagsHtml}</div>
-              <div class="card-actions">
-                <span style="font-family:var(--mono); color:var(--dim);">${d.readTime} · ${d.path}</span>
-                <div class="btn-group">
-                  <button class="btn" onclick="openDocReader('${d.id}')">Read Inline</button>
-                  <a class="btn secondary" href="${d.path}">Open .md</a>
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function renderAdvisor() {
-      const choicesEl = document.getElementById('advisorChoices');
-      const resultEl = document.getElementById('advisorResult');
-
-      choicesEl.innerHTML = ADVISOR_SCENARIOS.map(sc => `
-        <button class="adv-btn ${sc.id === activeScenario ? 'active' : ''}" onclick="selectScenario('${sc.id}')">
-          ${sc.label}
-        </button>
-      `).join('');
-
-      const cur = ADVISOR_SCENARIOS.find(s => s.id === activeScenario);
-      const relLinks = cur.docs.map(id => {
-        const d = DOCS.find(x => x.id === id);
-        return `<button class="btn secondary" onclick="openDocReader('${id}')">Read: ${d.title}</button>`;
-      }).join('');
-
-      resultEl.innerHTML = `
-        <h4>Recommended: ${cur.algo}</h4>
-        <p>${cur.why}</p>
-        <div class="code-snippet">${cur.snippet}</div>
-        <div class="btn-group" style="margin-top:12px;">${relLinks}</div>
-      `;
-    }
-
-    window.selectScenario = function(id) {
-      activeScenario = id;
-      renderAdvisor();
-    };
-
-    // Lightweight safe Markdown-to-HTML renderer for inline reader mode (HTTP/GitHub Pages)
-    function simpleMarkdownToHtml(md) {
-      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const blocks = [];
-      let text = md.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
-        const idx = blocks.length;
-        blocks.push(`<pre><code>${esc(code.trimEnd())}</code></pre>`);
-        return `@@BLOCK_${idx}@@`;
+      const matches = DOC_CATALOG.filter(d => {
+        const cachedText = (state.cache.get(d.id) || '').toLowerCase();
+        const meta = `${d.title} ${d.section} ${d.path} ${d.keywords.join(' ')}`.toLowerCase();
+        return meta.includes(q) || cachedText.includes(q);
       });
 
-      const lines = text.split('\n');
-      const out = [];
-      for (let line of lines) {
-        if (/^@@BLOCK_\d+@@$/.test(line.trim())) {
-          out.push(line.trim());
-        } else if (/^###\s+/.test(line)) {
-          out.push(`<h3>${esc(line.replace(/^###\s+/, ''))}</h3>`);
-        } else if (/^##\s+/.test(line)) {
-          out.push(`<h2>${esc(line.replace(/^##\s+/, ''))}</h2>`);
-        } else if (/^#\s+/.test(line)) {
-          out.push(`<h1>${esc(line.replace(/^#\s+/, ''))}</h1>`);
-        } else if (/^>\s?/.test(line)) {
-          out.push(`<blockquote style="border-left:3px solid var(--sky); margin:8px 0; padding:4px 12px; color:var(--muted);">${esc(line.replace(/^>\s?/, ''))}</blockquote>`);
-        } else if (/^---+$/.test(line.trim())) {
-          out.push('<hr style="border:none; border-top:1px solid rgba(148,163,184,0.2); margin:16px 0;" />');
-        } else if (line.trim() === '') {
-          out.push('<div style="height:6px"></div>');
-        } else {
-          let html = esc(line)
-            .replace(/`([^`]+)`/g, '<code>$1</code>')
-            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
-          out.push(`<p style="margin:4px 0;">${html}</p>`);
-        }
+      if (matches.length === 0) {
+        el.searchDropdown.innerHTML = `<div class="search-empty">No documents matching "${escapeHtml(query)}"</div>`;
+      } else {
+        el.searchDropdown.innerHTML = matches.map(d => `
+          <button type="button" class="search-item" data-search-doc="${d.id}">
+            <div class="search-item-title">${escapeHtml(d.title)}</div>
+            <div class="search-item-meta">${escapeHtml(d.section)} · ${escapeHtml(d.path.replace(/^\.\//, 'docs/'))}</div>
+          </button>
+        `).join('');
       }
-      let joined = out.join('\n');
-      blocks.forEach((b, idx) => {
-        joined = joined.replace(`@@BLOCK_${idx}@@`, b);
-      });
-      return joined;
+      el.searchDropdown.classList.add('open');
     }
 
-    window.openDocReader = async function(id) {
-      const doc = DOCS.find(d => d.id === id);
-      if (!doc) return;
-      const modal = document.getElementById('readerModal');
-      document.getElementById('modalTitle').textContent = doc.title;
-      document.getElementById('modalPath').textContent = doc.path;
-      document.getElementById('modalRawLink').href = doc.path;
-      const body = document.getElementById('modalBody');
-      body.innerHTML = `<p style="color:var(--muted)">Loading <code>${doc.path}</code>...</p>`;
-
-      const relEl = document.getElementById('modalRelated');
-      relEl.innerHTML = `<span>Contextual Next Steps:</span>` + doc.related.map(rid => {
-        const rd = DOCS.find(x => x.id === rid);
-        return rd ? `<button class="step-chip" onclick="openDocReader('${rid}')">${rd.title}</button>` : '';
-      }).join('');
-
-      modal.classList.add('open');
-
-      try {
-        const res = await fetch(doc.path);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const md = await res.text();
-        body.innerHTML = simpleMarkdownToHtml(md);
-      } catch {
-        body.innerHTML = `
-          <div style="padding:18px; border-radius:12px; border:1px solid rgba(250,204,21,0.4); background:rgba(250,204,21,0.08);">
-            <h3 style="margin-top:0; color:var(--gold);">Opened Locally via file:// Protocol</h3>
-            <p>Browsers block <code>fetch()</code> of local Markdown files over <code>file://</code> CORS rules.</p>
-            <p>You can either:</p>
-            <ul>
-              <li>Click <strong>Open .md File</strong> above to view <code>${doc.path}</code> directly in your editor/browser, or</li>
-              <li>Serve the repo over HTTP (e.g. <code>python3 -m http.server 8000</code> in the project root) and open <code>http://localhost:8000/docs/index.html</code> for full inline rendering.</li>
-            </ul>
-          </div>
-          <h3>Document Summary</h3>
-          <p>${doc.desc}</p>
-          <p><strong>Key Topics:</strong> ${doc.keywords.map(k => '<code>' + k + '</code>').join(' · ')}</p>
-        `;
-      }
-    };
-
-    function closeReader() {
-      document.getElementById('readerModal').classList.remove('open');
+    function parseHashAndLoad() {
+      const raw = window.location.hash.replace(/^#/, '');
+      const params = new URLSearchParams(raw);
+      const docId = params.get('doc') || 'home';
+      const section = params.get('section') || null;
+      loadDocument(docId, section, false);
     }
 
-    document.getElementById('closeModalBtn').addEventListener('click', closeReader);
-    document.getElementById('readerModal').addEventListener('click', e => {
-      if (e.target.id === 'readerModal') closeReader();
-    });
-    window.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeReader();
-    });
-
-    document.getElementById('personaBar').addEventListener('click', e => {
-      const btn = e.target.closest('button[data-persona]');
+    // Event Listeners
+    el.docNavContainer.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-doc-id]');
       if (!btn) return;
-      activePersona = btn.dataset.persona;
-      document.querySelectorAll('#personaBar .pill-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderContextBanner();
-      renderDocCards();
+      loadDocument(btn.dataset.docId, null, true);
     });
 
-    document.getElementById('searchInput').addEventListener('input', e => {
-      searchQuery = e.target.value;
-      renderDocCards();
+    el.outlineList.addEventListener('click', e => {
+      const link = e.target.closest('a[data-heading-id]');
+      if (!link) return;
+      e.preventDefault();
+      scrollToHeading(link.dataset.headingId);
     });
 
-    renderContextBanner();
-    renderDocCards();
-    renderAdvisor();
+    el.homeLogoBtn.addEventListener('click', () => loadDocument('home', null, true));
+    el.printBtn.addEventListener('click', () => window.print());
+    el.toggleSidebarBtn.addEventListener('click', () => setSidebarOpen(!state.sidebarOpen));
+    el.zoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 0.1));
+    el.zoomInBtn.addEventListener('click', () => setZoom(state.zoom + 0.1));
+    el.pageModeBtn.addEventListener('click', () => setPageless(false));
+    el.pagelessModeBtn.addEventListener('click', () => setPageless(true));
+
+    el.searchInput.addEventListener('input', e => updateSearchDropdown(e.target.value));
+    el.searchInput.addEventListener('focus', e => {
+      if (e.target.value.trim()) updateSearchDropdown(e.target.value);
+    });
+    el.searchDropdown.addEventListener('click', e => {
+      const item = e.target.closest('button[data-search-doc]');
+      if (!item) return;
+      el.searchDropdown.classList.remove('open');
+      el.searchInput.value = '';
+      loadDocument(item.dataset.searchDoc, null, true);
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-wrap')) {
+        el.searchDropdown.classList.remove('open');
+      }
+    });
+
+    window.addEventListener('keydown', e => {
+      if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) && document.activeElement !== el.searchInput) {
+        e.preventDefault();
+        el.searchInput.focus();
+      } else if (e.key === 'Escape' && document.activeElement === el.searchInput) {
+        el.searchDropdown.classList.remove('open');
+        el.searchInput.blur();
+      }
+    });
+
+    let scrollTimer = null;
+    el.documentViewport.addEventListener('scroll', () => {
+      if (scrollTimer) return;
+      scrollTimer = requestAnimationFrame(() => {
+        updateScrollSpy();
+        scrollTimer = null;
+      });
+    }, { passive: true });
+
+    window.addEventListener('hashchange', parseHashAndLoad);
+    window.loadDocument = loadDocument;
+
+    // Wait for deferred CDN scripts (marked, katex, hljs, mermaid) before initial render
+    window.addEventListener('DOMContentLoaded', () => {
+      setSidebarOpen(state.sidebarOpen);
+      renderSidebarNav();
+      parseHashAndLoad();
+    });
   </script>
 </body>
 </html>

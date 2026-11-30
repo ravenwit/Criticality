@@ -8,8 +8,8 @@ A dual-runtime computational statistical mechanics and critical phenomena platfo
 
 Start from the **Smart Contextual Documentation Hub**—designed like modern scientific software packages (Qiskit / NumPy / SciML) for both **public users & researchers** and **developers picking up the codebase cold**:
 
-- **GitHub Contextual Hub:** [`docs/README.md`](./docs/README.md) *(Role-based tracks, "I Want To..." smart lookup matrix, and knowledge graph)*
-- **Interactive Smart Dashboard:** [`docs/index.html`](./docs/index.html) *(Persona switcher, instant fuzzy search across equations/APIs, interactive Algorithm Advisor, and inline Markdown reader)*
+- **Documentation Hub:** [`docs/README.md`](./docs/README.md) *(Role-based tracks, quick lookup matrix, and knowledge graph)*
+- **Document Reader:** [`docs/index.html`](./docs/index.html) *(Clean Google Docs–style reader with document tabs, live outline, search, KaTeX equations, Mermaid diagrams, and print-ready layout)*
 
 ### Direct Section Links
 
