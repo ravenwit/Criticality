@@ -2,7 +2,9 @@
 
 > **Navigation:** [Documentation Hub](../README.md) · [Interactive Dashboard](../index.html) · **Previous:** [Statistical Mechanics Theory](./statistical-mechanics.md) · **Next:** [Systems Engineering & Optimization](../architecture/engineering-and-optimization.md)
 
-This reference provides the formal mathematical derivations, detailed-balance proofs, complexity bounds, and edge-case mitigations for every algorithm implemented in **Criticality v2** across [`src/montecarlo.jl`](../../src/montecarlo.jl), [`src/analysis.jl`](../../src/analysis.jl), [`web/src/engine/algorithms.ts`](../../web/src/engine/algorithms.ts), and [`web/src/engine/analysis.ts`](../../web/src/engine/analysis.ts).
+This reference describes the mathematical background and implementations in [`src/montecarlo.jl`](../../src/montecarlo.jl), [`src/analysis.jl`](../../src/analysis.jl), [`web/src/engine/algorithms.ts`](../../web/src/engine/algorithms.ts), and [`web/src/engine/analysis.ts`](../../web/src/engine/analysis.ts). Mathematical properties of an ideal algorithm do not guarantee that every implementation or parameter combination has those properties.
+
+> **Before interpreting results:** Read [Algorithm and Results Limitations](./limitations.md), especially the antiferromagnetic-field, adaptive Wolff, browser dispatch, and Wang–Landau caveats.
 
 ---
 
@@ -57,10 +59,10 @@ All three single-spin algorithms incur $\mathcal{O}(zN)$ operations per sweep an
 
 #### Stopping-Time Bias Elimination & Adaptive Step Scheduling
 Terminating a Wolff sweep via `while visited < N` introduces a subtle **Markov stopping-time bias**: because random seed selection weights clusters by $|C|/N$, ordered states with larger $|C|$ terminate the loop in fewer steps and are systematically over-sampled (verified directly on the exact 16-state $2 \times 2$ partition function test where `while visited < N` shifted $\langle e \rangle$ from exact $-0.5976$ to $-0.8109$).
-- **Julia ([`wolff_sweep!`](../../src/montecarlo.jl#L223-L227)):** Executes a fixed `n_steps` cluster updates per sweep.
-- **Web Lab ([`wolffSweep`](../../web/src/engine/algorithms.ts#L300-L311)):** Computes a **deterministic step count prior to starting the sweep** from the exponential moving average of previous cluster sizes:
+- **Julia ([`wolff_sweep!`](../../src/montecarlo.jl)):** Executes one cluster update per sweep.
+- **Web Lab ([`wolffSweep`](../../web/src/engine/algorithms.ts)):** Chooses the step count before the group of updates from an exponential moving average of previous cluster sizes:
   $$K_{\text{steps}} = \operatorname{clamp}\!\left(\operatorname{round}\!\left(\frac{N}{\overline{|C|}}\right), 1, 64\right)$$
-  Because $K_{\text{steps}}$ is independent of the current sweep's realized cluster sizes, it avoids stopping-time bias while guaranteeing $\sim N$ spin updates per sweep at *both* high $T$ ($\overline{|C|} \approx 1.5$) and low $T$ ($\overline{|C|} \sim N$).
+  This avoids a within-group stopping rule based on the current group's realized sizes, but the history-dependent schedule alone does not establish unbiased measurements at group boundaries. The cap also prevents a guarantee of $\sim N$ spin visits. See [limitations](./limitations.md#22-wolff-sweep-size-and-adaptive-scheduling).
 
 #### Exact $\mathbb{Z}_2$ Gauge Stabilization (Web Live Canvas)
 When $h = 0$ and $J > 0$, flipping a giant percolating cluster ($|C| > 0.56 N$) on a 60 FPS display would invert the entire monitor between cyan and obsidian every 16 ms. Because $\mathcal{H}(-\mathbf{s}) = \mathcal{H}(\mathbf{s})$ identically at $h = 0$, composing the cluster flip with the exact global $\mathbb{Z}_2$ inversion $\mathbf{s} \to -\mathbf{s}$ flips the minority complement $V \setminus C$ instead while toggling a parity flag `z2GaugeSign *= -1`. Every energetic, correlation, spectral, and cluster observable is **100% invariant**, and multiplying the recorded magnetization by `z2GaugeSign` preserves the exact bimodal $\pm m_0$ switching trajectory in `m(t)` and `F(m)`.

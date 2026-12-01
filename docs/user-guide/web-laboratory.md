@@ -4,6 +4,8 @@
 
 **Criticality Web** transforms your browser into an interactive statistical mechanics workstation. Beneath a lightweight floating glassmorphic window manager lies a full-screen (`100vw × 100vh`) hardware-accelerated 2D geometric lattice canvas running live off-main-thread Monte Carlo dynamics at up to 60 FPS.
 
+> **Interpretation:** See [Algorithm and Results Limitations](../theory/limitations.md) for rolling-window, background-sweep dispatch, cluster, field, and Wang–Landau caveats. Live visualizations are not automatically equilibrium estimates.
+
 ---
 
 ## 1. Workspace Layout & Controls
