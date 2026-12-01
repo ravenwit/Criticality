@@ -24,6 +24,7 @@ Welcome to the central knowledge hub for **Criticality v2** (`IsingPhaseSim.jl` 
 | **Launch the Web Lab on my tablet / LAN** | [Quickstart — Track A](./user-guide/quickstart.md#track-a--running-the-interactive-web-laboratory-no-julia-required) | [`web/package.json`](../web/package.json), [`web/vite.config.ts`](../web/vite.config.ts) |
 | **Understand what the 4 canvas color modes show** | [Web Lab — Color Modes](./user-guide/web-laboratory.md#2-the-four-live-canvas-color-modes) | [`web/src/components/LatticeCanvas.tsx`](../web/src/components/LatticeCanvas.tsx) |
 | **Verify exact analytical $T_c$ & universality exponents** | [Statistical Mechanics — Sec. 2 & 3](./theory/statistical-mechanics.md#2-lattice-geometries-chromatic-partitions--exact-critical-temperatures) | [`src/lattices.jl`](../src/lattices.jl), [`web/src/engine/types.ts`](../web/src/engine/types.ts) |
+| **Understand algorithm trade-offs, discrepancies & known limitations** | [Algorithm and Results Limitations](./theory/limitations.md) | [`src/montecarlo.jl`](../src/montecarlo.jl), [`web/src/engine/`](../web/src/engine/) |
 | **Check the Wolff $h \neq 0$ & Swendsen-Wang proofs** | [Algorithms — Sec. 3](./theory/algorithms-and-estimators.md#3-non-local-cluster-algorithms-z_textdyn-approx-025) | [`src/montecarlo.jl`](../src/montecarlo.jl), [`web/src/engine/algorithms.ts`](../web/src/engine/algorithms.ts) |
 | **Understand why $\mathbb{Z}_2$ gauge stabilization stops canvas strobing** | [Algorithms — Sec. 3.1](./theory/algorithms-and-estimators.md#exact-mathbbz_2-gauge-stabilization-web-live-canvas) | [`web/src/engine/algorithms.ts`](../web/src/engine/algorithms.ts), [`web/src/engine/simulation.worker.ts`](../web/src/engine/simulation.worker.ts) |
 | **Inspect arbitrary-$L$ FFT, $S(\mathbf{q})$, $G(r)$ & $\xi_{2\text{nd}}$** | [Algorithms — Sec. 5.2–5.3](./theory/algorithms-and-estimators.md#52-exact-arbitrary-l-2d-fourier-transform-connected-smathbfq--wiener-khinchin-gr) | [`web/src/engine/fft.ts`](../web/src/engine/fft.ts), [`web/src/engine/analysis.ts`](../web/src/engine/analysis.ts), [`src/analysis.jl`](../src/analysis.jl) |
@@ -80,7 +81,8 @@ flowchart LR
 | **User Guide** | [`user-guide/web-laboratory.md`](./user-guide/web-laboratory.md) | Public Users, Educators | 10 min | Verified v2.0 |
 | **User Guide** | [`user-guide/julia-tutorials.md`](./user-guide/julia-tutorials.md) | Researchers, Julia Devs | 12 min | Verified v2.0 |
 | **Theory** | [`theory/statistical-mechanics.md`](./theory/statistical-mechanics.md) | Physicists, Students | 15 min | Mathematically Verified |
-| **Theory** | [`theory/algorithms-and-estimators.md`](./theory/algorithms-and-estimators.md) | Physicists, Algorithm Devs | 18 min | Mathematically Verified |
+| **Theory** | [`theory/algorithms-and-estimators.md`](./theory/algorithms-and-estimators.md) | Physicists, Algorithm Devs | 18 min | See limitations |
+| **Limitations** | [`theory/limitations.md`](./theory/limitations.md) | All Users | 12 min | Implementation cautions |
 | **Architecture** | [`architecture/engineering-and-optimization.md`](./architecture/engineering-and-optimization.md) | Performance / Core Devs | 12 min | Synced w/ Codebase |
 | **Architecture** | [`architecture/web-worker-and-ui.md`](./architecture/web-worker-and-ui.md) | Frontend / Systems Devs | 12 min | Synced w/ Codebase |
 | **API Reference** | [`api/reference.md`](./api/reference.md) | All Developers | Reference | 100% Export Coverage |

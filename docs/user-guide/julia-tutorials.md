@@ -2,7 +2,9 @@
 
 > **Navigation:** [Documentation Hub](../README.md) · [Interactive Dashboard](../index.html) · **Previous:** [Web Laboratory Manual](./web-laboratory.md) · **Next:** [Statistical Mechanics Theory](../theory/statistical-mechanics.md)
 
-This guide walks through five reproducible scientific workflows using the **Julia Research Engine (`IsingPhaseSim.jl`)** in [`src/`](../../src/). All examples can be run directly from the repository root via `julia --project=. --threads=auto`.
+This guide walks through five scientific workflows using the **Julia Research Engine (`IsingPhaseSim.jl`)** in [`src/`](../../src/). All examples can be run directly from the repository root via `julia --project=. --threads=auto`.
+
+> **Interpretation:** Consult [Algorithm and Results Limitations](../theory/limitations.md) before using these examples for quantitative conclusions, especially the Wang–Landau convergence and free-energy normalization caveats.
 
 ---
 
@@ -145,7 +147,7 @@ end
 
 ## Tutorial 4: Wang-Landau Density of States & Canonical Reweighting
 
-Rather than simulating one temperature at a time, [`wang_landau_simulation`](../../src/montecarlo.jl) estimates the microcanonical logarithmic density of states $\ln g(E)$ directly and returns a closure `wl.reweight(T)` that evaluates exact canonical thermodynamics at **any** temperature $T > 0$ using log-sum-exp stabilization.
+Rather than simulating one temperature at a time, [`wang_landau_simulation`](../../src/montecarlo.jl) estimates the logarithmic bond-energy density of states $\ln g(E)$ and returns a closure `wl.reweight(T)` that estimates zero-field canonical energy and heat capacity using log-sum-exp stabilization. Accuracy depends on convergence and energy coverage; its free energy has an arbitrary normalization. See the [Wang–Landau limitations](../theory/limitations.md#24-wanglandau-different-target-and-restricted-energy-model).
 
 ```julia
 using IsingPhaseSim

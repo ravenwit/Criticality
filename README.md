@@ -19,7 +19,8 @@ Start from the **Smart Contextual Documentation Hub**—designed like modern sci
 | **User Guide** | [`docs/user-guide/web-laboratory.md`](./docs/user-guide/web-laboratory.md) | 2D Canvas, 4 color modes, bond layer, 6 floating windows & guided experiments. |
 | **User Guide** | [`docs/user-guide/julia-tutorials.md`](./docs/user-guide/julia-tutorials.md) | 5 reproducible Julia computational physics workflows + `presets.json` export. |
 | **Theory** | [`docs/theory/statistical-mechanics.md`](./docs/theory/statistical-mechanics.md) | Exact Hamiltonians, Kramers-Wannier $T_c$, critical exponents, FSS, frustration & RG. |
-| **Theory** | [`docs/theory/algorithms-and-estimators.md`](./docs/theory/algorithms-and-estimators.md) | Formal proofs for all 7 MC algorithms, Hoshen-Kopelman, arbitrary-$L$ FFT, $\xi_{2\text{nd}}$, $\tau_{\text{int}}$ & Jackknife. |
+| **Theory** | [`docs/theory/algorithms-and-estimators.md`](./docs/theory/algorithms-and-estimators.md) | MC algorithms, cluster identification, FFT, correlations & Jackknife. |
+| **Limitations** | [`docs/theory/limitations.md`](./docs/theory/limitations.md) | Algorithm trade-offs, implementation caveats, and how to compare results safely. |
 | **Architecture** | [`docs/architecture/engineering-and-optimization.md`](./docs/architecture/engineering-and-optimization.md) | Cache-line layouts (`Matrix{Int32}` / `Int32Array`), zero-alloc workspaces, LUTs, $\mathcal{O}(\lvert C\rvert)$ Wolff & hybrid FFT. |
 | **Architecture** | [`docs/architecture/web-worker-and-ui.md`](./docs/architecture/web-worker-and-ui.md) | 3-thread Web Worker topology, strict single-timer `ACK_FRAME` backpressure, Canvas math & GH Pages CI/CD. |
 | **API Reference** | [`docs/api/reference.md`](./docs/api/reference.md) | Complete symbol & signature reference for `IsingPhaseSim.jl` and `web/src/`. |
